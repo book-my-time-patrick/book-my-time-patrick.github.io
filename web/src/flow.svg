@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" fill="none">
+  <defs>
+    <linearGradient id="light">
+      <stop stop-color="#af8bff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#8b73ff" stop-opacity=".82"/>
+      <stop offset=".8" stop-color="#d4beff"/>
+      <stop offset="1" stop-color="#bfa4ff" stop-opacity=".65"/>
+    </linearGradient>
+    <path id="curve" d="M0 115C96 26 156 204 257 105S403 -4 525 93"/>
+    <g id="strand">
+      <use href="#curve"/>
+      <use href="#curve" transform="rotate(1.1 313 64)"/>
+      <use href="#curve" transform="rotate(2.2 313 64)"/>
+      <use href="#curve" transform="rotate(3.3 313 64)"/>
+      <use href="#curve" transform="rotate(4.4 313 64)"/>
+    </g>
+  </defs>
+  <g stroke="url(#light)" stroke-width=".85" opacity=".78">
+    <use href="#strand" transform="translate(0 -54) skewY(6)"/>
+    <use href="#strand" transform="translate(0 -42) skewY(4.5)"/>
+    <use href="#strand" transform="translate(0 -30) skewY(3)"/>
+    <use href="#strand" transform="translate(0 -18) skewY(1.5)"/>
+    <use href="#strand" transform="translate(0 -6)"/>
+    <use href="#strand" transform="translate(0 6) skewY(-1.5)"/>
+    <use href="#strand" transform="translate(0 18) skewY(-3)"/>
+    <use href="#strand" transform="translate(0 30) skewY(-4.5)"/>
+    <use href="#strand" transform="translate(0 42) skewY(-6)"/>
+    <use href="#strand" transform="translate(0 54) skewY(-7.5)"/>
+  </g>
+</svg>

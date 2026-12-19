@@ -3,7 +3,7 @@ import { DEFAULT_RULES } from '../../shared/booking-rules';
 import type { BookingRules } from '../../shared/booking-rules';
 import { bindInviteRuleFields, inviteRuleFields, readRuleFields, renderBookingRules } from './admin-booking-rules';
 import { startAuthentication, startRegistration, WebAuthnAbortService } from '@simplewebauthn/browser';
-import { copyText, escapeHtml as e, formatTime, modeNames, moduleNames } from './ui';
+import { copyText, escapeHtml as e, formatTime, modeNames, moduleNames, siteMark } from './ui';
 import { createSetupQr } from './qr';
 import { renderBookingInbox, renderCalendarLocation, renderMailSettings } from './admin-m2';
 import type { BookingView, CalendarLocationSettings, MailSettings, PanelActions, RequestFilter } from './admin-m2';
@@ -170,7 +170,7 @@ export function renderAdmin(root: HTMLElement): () => void {
   function shell(content: string, signedIn = false): number {
     stopInviteWatch();
     revision += 1;
-    root.innerHTML = `<main class="admin-page"><header class="admin-header"><a class="admin-wordmark" href="#/admin"><i aria-hidden="true">↗</i>受邀预约 <span class="stage">管理后台</span></a>${signedIn ? `<div class="admin-header-actions"><span class="admin-current-name">${e(me?.session.label || '当前设备')}</span><button class="text-button" type="button" id="admin-logout">退出登录</button></div>` : '<a class="text-button" href="#/">返回首页</a>'}</header>${content}<footer class="admin-footer">仅供管理员使用。邀请与个人资料由服务端验证访问权限。</footer></main>`;
+    root.innerHTML = `<main class="admin-page"><header class="admin-header"><a class="admin-wordmark" href="#/admin">${siteMark}受邀预约 <span class="stage">管理后台</span></a>${signedIn ? `<div class="admin-header-actions"><span class="admin-current-name">${e(me?.session.label || '当前设备')}</span><button class="text-button" type="button" id="admin-logout">退出登录</button></div>` : '<a class="text-button" href="#/">返回首页</a>'}</header>${content}<footer class="admin-footer">仅供管理员使用。邀请与个人资料由服务端验证访问权限。</footer></main>`;
     root.querySelector('#admin-logout')?.addEventListener('click', () => void action(async () => { await request('/admin/logout', {}); clearPrivate(); await initialize('已退出这台设备。'); }));
     return revision;
   }
@@ -248,11 +248,11 @@ export function renderAdmin(root: HTMLElement): () => void {
     const intro = usePassword ? '输入你在后台生成并保存的登录密码。' : '使用已绑定的通行密钥，由系统验证身份。';
     const passwordField = '<label class="admin-field">登录密码<input name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="64" required></label>';
     const switchLabel = usePassword ? '改用通行密钥' : '使用密码登录';
-    const passkeyHelp = '系统会提供 Touch ID、Face ID、Windows Hello 或设备解锁等方式。如有多把同名通行密钥，请选择此前成功绑定的一把。';
+    const passkeyHelp = '请用已绑定的通行密钥，通过指纹、面容或设备密码验证。';
     const version = shell(`
       <section class="admin-auth">
-        <p class="eyebrow">YOUR PRIVATE DESK</p>
-        <h1>欢迎回来。</h1>
+        <p class="eyebrow">PRIVATE DESK</p>
+        <h1>欢迎回来</h1>
         <p class="admin-copy">${intro}</p>
         <div id="admin-message" class="admin-banner" role="status" aria-live="polite"></div>
         <section class="admin-card">
@@ -263,7 +263,7 @@ export function renderAdmin(root: HTMLElement): () => void {
             <button class="primary" type="submit">${label} <span aria-hidden="true">↗</span></button>
             ${passwordEnabled ? `<button class="text-button admin-login-switch" type="button" id="login-method-switch">${switchLabel}</button>` : ''}
           </form>
-          <p class="admin-help">${usePassword ? '' : passkeyHelp}关闭页面后，有效期内可以直接返回。点击退出会结束当前登录。</p>
+          <p class="admin-help">${usePassword ? '' : passkeyHelp}登录有效期内可直接返回，退出登录后需重新验证。</p>
         </section>
       </section>`);
     banner(message, Boolean(message && message !== '已退出这台设备。'));
@@ -488,9 +488,52 @@ export function renderAdmin(root: HTMLElement): () => void {
       password: ['登录密码', '为后台启用一个备用登录方式。'],
     };
     const [title, description] = headings[tab];
-    const tabs = Object.entries(headings).map(([key, [label]]) => `<button class="admin-tab" data-tab="${key}" role="tab" aria-selected="${tab === key}">${label}</button>`).join('');
-    const version = shell(`<section class="admin-intro"><div><p class="eyebrow">PRIVATE APPOINTMENTS</p><h1>${title}</h1><p>${description}</p></div><span class="admin-pill">已验证的管理会话</span></section><nav class="admin-tabs" aria-label="后台管理">${tabs}</nav><div id="admin-message" class="admin-banner" role="status" aria-live="polite"></div><div id="admin-content"><p class="admin-loading">正在读取…</p></div>`, true);
-    root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button => button.addEventListener('click', () => { tab = button.dataset.tab as typeof tab; showDashboard(); }));
+    const groups = [
+      ['预约管理', ['invites', 'requests', 'open', 'profile']],
+      ['日程与通知', ['rules', 'location', 'calendars', 'mail']],
+      ['账号安全', ['devices', 'passkeys', 'password']],
+    ] as const;
+    const paths: Record<keyof typeof headings, string> = {
+      invites: 'M9 15l6-6M7 11l-2 2a4.25 4.25 0 1 0 6 6l2-2M11 7l2-2a4.25 4.25 0 1 1 6 6l-2 2',
+      requests: 'M6 4h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 2v4m8-4v4M4 9h16m-11 6 2 2 4-4',
+      open: 'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2m10-13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Zm4-3a3.5 3.5 0 0 1 0 7m1 3c3 0 5 2 5 5v1',
+      profile: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2',
+      rules: 'M3 7h5m5 0h8M3 17h10m5 0h3M13 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+      location: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+      calendars: 'M20 10a8 8 0 0 0-14-3L4 9m0-5v5h5m-5 5a8 8 0 0 0 14 3l2-2m0 5v-5h-5',
+      mail: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 7l9 6 9-6',
+      devices: 'M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 21h8m-4-4v4',
+      passkeys: 'M14 13a5.8 5.8 0 1 0-3-3l-8 8v3h4v-3h3v-3h2l2-2Zm3-6h.1',
+      password: 'M7 10V8a5 5 0 0 1 10 0v2M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3',
+    };
+    const navigation = groups.map(([name, keys]) => `<section>
+      <h2>${name}</h2>
+      ${keys.map(key => `<button type="button" class="admin-tab" data-tab="${key}" aria-current="${tab === key ? 'page' : 'false'}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>${headings[key][0]}</button>`).join('')}
+    </section>`).join('');
+    const options = groups.map(([name, keys]) => `<optgroup label="${name}">
+      ${keys.map(key => `<option value="${key}" ${key === tab ? 'selected' : ''}>${headings[key][0]}</option>`).join('')}
+    </optgroup>`).join('');
+    const version = shell(`<div class="admin-workspace">
+      <nav class="admin-tabs" aria-label="后台管理">${navigation}</nav>
+      <select class="admin-jump" aria-label="切换管理页面">${options}</select>
+      <div>
+        <section class="admin-intro"><h1>${title}</h1><p>${description}</p></section>
+        <div id="admin-message" class="admin-banner" role="status" aria-live="polite"></div>
+        <div id="admin-content"><p class="admin-loading">正在读取…</p></div>
+      </div>
+    </div>`, true);
+    function navigate(key: string, focus: string) {
+      if (key === tab) return;
+      tab = key as typeof tab;
+      showDashboard();
+      root.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button =>
+      button.addEventListener('click', () => navigate(button.dataset.tab!, '[aria-current="page"]')));
+    const jump = root.querySelector<HTMLSelectElement>('.admin-jump')!;
+    jump.addEventListener('change', () => navigate(jump.value, '.admin-jump'));
     void action(async () => {
       if (tab === 'invites') {
         const data = await request<InviteList>('/admin/invites');

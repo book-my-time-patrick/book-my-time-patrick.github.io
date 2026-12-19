@@ -18,3 +18,11 @@ export async function copyText(value: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(value); return true; }
   catch { return false; }
 }
+
+export const siteMark = `<svg class="site-mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+  <g transform="rotate(38 20 20)">
+    <ellipse cx="14" cy="20" rx="9" ry="16"/>
+    <ellipse cx="20" cy="20" rx="9" ry="16"/>
+    <ellipse cx="26" cy="20" rx="9" ry="16"/>
+  </g>
+</svg>`;

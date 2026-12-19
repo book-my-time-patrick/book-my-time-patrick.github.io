@@ -139,7 +139,7 @@ export function renderInvitationBooking(root: HTMLElement, options: Options): ()
         <span class="booking-sheetbar-action" data-sheet-action aria-hidden="true">填写申请 ↑</span>
       </button>` : ''}
       <div class="booking-sheet-body" id="booking-sheet-body">
-      <div class="booking-section-head"><div><p class="eyebrow">BOOK A TIME</p><h2 id="booking-request-title" tabindex="-1">预约其他时间</h2></div><span class="booking-zone" data-mode-note>待邀请人确认</span></div>
+      <div class="booking-section-head"><div><p class="eyebrow">BOOK A TIME</p><h2 id="booking-request-title" tabindex="-1">申请预约</h2></div><span class="booking-zone" data-mode-note>待邀请人确认</span></div>
       ${hasCalendar ? '' : navigation + weekFeedback}
       ${allowRequest && allowDirect ? `<div class="booking-view-toggle booking-mode-toggle" data-booking-modes role="group" aria-label="预约方式" hidden>
         <button type="button" data-booking-mode="request" aria-pressed="true">邮件申请</button>
@@ -277,7 +277,7 @@ export function renderInvitationBooking(root: HTMLElement, options: Options): ()
     message.classList.toggle('error', error);
   }
 
-  const inputHint = () => coarse.matches ? '点按（或长按后上下滑动）' : '点按或按住拖动';
+  const inputHint = () => coarse.matches ? '轻点或长按拖动' : '单击或拖动';
 
   function syncLook() {
     const look = getLook();
@@ -305,16 +305,16 @@ export function renderInvitationBooking(root: HTMLElement, options: Options): ()
       button.disabled = busy;
     }
     const direct = mode === 'direct';
-    if (actionTitle) actionTitle.textContent = direct ? '直接预约' : '预约其他时间';
+    if (actionTitle) actionTitle.textContent = direct ? '直接预约' : '申请预约';
     if (modeNote) modeNote.textContent = direct ? '提交后立即确认' : '待邀请人确认';
     if (zoneLegend) zoneLegend.textContent = zoneLabel();
     if (modeCaption) modeCaption.textContent = direct
-      ? `请选择空闲时段（${zoneLabel()}），并留下收取预约确认的邮箱。`
-      : `请选择期望时间（${zoneLabel()}），并留下收取回复的邮箱。`;
+      ? `时间以 ${zoneLabel()} 为准，确认信息将发送至你的邮箱。`
+      : `时间以 ${zoneLabel()} 为准，回复将发送至你的邮箱。`;
     if (calendarCaption) {
       let caption = '';
-      if (direct && directSelectable()) caption = `${inputHint()}可预约的空白时段选择时间。`;
-      else if (allowRequest) caption = `${inputHint()}可申请的时段，由邀请人确认。`;
+      if (direct && directSelectable()) caption = `${inputHint()}可约时段来选择时间。`;
+      else if (allowRequest) caption = `${inputHint()}选择时段，提交后由邀请人确认。`;
       else if (showCalendar && week && !weekRequest && !availabilityReady()) caption = '忙闲信息暂未同步。';
       if (allowOpen) caption += `${caption ? ' ' : ''}点按开放局查看详情并报名。`;
       calendarCaption.textContent = caption;
@@ -641,7 +641,7 @@ export function renderInvitationBooking(root: HTMLElement, options: Options): ()
       const joinAfter = inRun && row < rowCount - 1 && sameRun(slots.get(localMinute + stepMinutes));
       const handles = chosen && selected && hasForm
         ? `${first ? '<span class="booking-handle booking-handle-start" data-handle="start" aria-hidden="true"></span>' : ''}${last ? '<span class="booking-handle booking-handle-end" data-handle="end" aria-hidden="true"></span>' : ''}` : '';
-      const contents = (first ? `<span aria-hidden="true">✓ ${time(startAt)}</span>`
+      const contents = (first ? `<span aria-hidden="true">✓<span class="booking-start-time"> ${time(startAt)}</span></span>`
         : busy && !joinBefore ? '<span aria-hidden="true">已占用</span>'
         : chosen && !busy && !selected ? `<span class="booking-slot-time" aria-hidden="true">${time(startAt)}</span>` : '') + handles;
       const classes = `booking-slot ${state}${selected ? ' selected' : ''}${first ? ' selection-first' : ''}${last ? ' selection-last' : ''}${joinBefore ? ' joins-before' : ''}${joinAfter ? ' joins-after' : ''}`;
@@ -1015,7 +1015,7 @@ export function renderInvitationBooking(root: HTMLElement, options: Options): ()
   function onKeydown(event: KeyboardEvent) {
     if (event.key !== 'Escape') return;
     if (gesture) { cancelGesture(gesture); return; }
-    if (sheetOpen) { sheetOpen = false; updateControls(); }
+    if (sheetOpen) { sheetOpen = false; updateControls(); sheetBar?.focus({ preventScroll: true }); }
   }
   document.addEventListener('keydown', onKeydown);
 

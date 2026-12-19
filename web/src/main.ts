@@ -1,36 +1,26 @@
 import './styles.css';
+import { createGate } from './gate';
+import { siteMark } from './ui';
 import { carriers, connections, exportRecords, loadRecords, probe, probeLabel, saveRecords } from './connectivity';
 import type { CheckRecord, ProbeResult } from './connectivity';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
-const lock = '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="10" y="17" width="20" height="17" rx="4"/><path d="M14 17v-5a6 6 0 0 1 12 0v5M20 24v3"/></svg>';
+const gate = createGate(root);
 let disposeRoute: (() => void) | undefined;
 let routeVersion = 0;
-
-function renderGate(unavailable: boolean) {
-  root.innerHTML = `
-    <main class="gate">
-      <div class="gate-mark">${lock}</div>
-      <p class="eyebrow">BY INVITATION</p>
-      <h1>${unavailable ? '链接暂时无法使用' : '仅限受邀访问'}</h1>
-      <p class="gate-copy">${unavailable ? '请向邀请人获取可用的邀请链接。' : '请通过邀请人发送的专属链接进入。'}</p>
-      <span class="gate-rule" aria-hidden="true"></span>
-      <p class="gate-note">PRIVATE APPOINTMENTS</p>
-    </main>`;
-}
 
 function renderCheck() {
   let records = loadRecords();
   root.innerHTML = `
     <main class="check-page">
       <header class="check-header">
-        <a class="wordmark" href="#/">受邀预约<span aria-hidden="true">↗</span></a>
-        <span class="stage">M0 · 连通性验证</span>
+        <a class="wordmark" href="#/">${siteMark}受邀预约</a>
+        <a class="text-button" href="#/">返回首页</a>
       </header>
       <section class="check-intro">
         <p class="eyebrow">CONNECTION CHECK</p>
-        <h1>先确认，<br>每一次连接。</h1>
-        <p>分别检查页面和预约服务。请切换手机网络后再测试一次，确认受邀者能够顺利访问。</p>
+        <h1>网络连接检测</h1>
+        <p>检查当前网络能否打开页面并连接预约服务。切换网络后可以再次检测。</p>
       </section>
       <section class="check-card" aria-labelledby="check-title">
         <div class="section-heading"><span class="section-number">01</span><h2 id="check-title">测试当前网络</h2></div>
@@ -144,27 +134,33 @@ async function route() {
   const version = ++routeVersion;
   const hash = location.hash;
   try {
-  if (hash === '#/check') renderCheck();
-  else if (hash === '#/admin' || hash.startsWith('#/admin/')) {
-    renderGate(false);
-    const { renderAdmin } = await import('./admin');
-    if (version === routeVersion) disposeRoute = renderAdmin(root);
-  } else if (hash.startsWith('#/i/')) {
-    renderGate(false);
-    const { renderInvitation } = await import('./invitation');
-    if (version === routeVersion) disposeRoute = renderInvitation(root, hash.slice(4));
-  } else if (hash.startsWith('#/review/')) {
-    const [, , token, action, extra] = hash.split('/');
-    if (extra !== undefined || !token || token.length > 128 || (action !== 'confirm' && action !== 'decline' && action !== 'suggest')) {
-      renderGate(true);
+    if (hash.startsWith('#/i/')) {
+      gate.show('verifying');
+      const { renderInvitation } = await import('./invitation');
+      if (version === routeVersion) disposeRoute = renderInvitation(root, hash.slice(4), gate);
       return;
     }
-    renderGate(false);
-    const { renderRequestReview } = await import('./request-review');
-    if (version === routeVersion) disposeRoute = renderRequestReview(root, token, action);
-  } else renderGate(Boolean(hash && hash !== '#/' && hash !== '#'));
+    if (hash === '#/check') {
+      gate.hide();
+      renderCheck();
+    } else if (hash === '#/admin' || hash.startsWith('#/admin/')) {
+      gate.hide();
+      root.replaceChildren();
+      const { renderAdmin } = await import('./admin');
+      if (version === routeVersion) disposeRoute = renderAdmin(root);
+    } else if (hash.startsWith('#/review/')) {
+      const [, , token, action, extra] = hash.split('/');
+      if (extra !== undefined || !token || token.length > 128 || (action !== 'confirm' && action !== 'decline' && action !== 'suggest')) {
+        gate.show('unavailable');
+        return;
+      }
+      gate.hide();
+      root.replaceChildren();
+      const { renderRequestReview } = await import('./request-review');
+      if (version === routeVersion) disposeRoute = renderRequestReview(root, token, action);
+    } else gate.show(hash && hash !== '#/' && hash !== '#' ? 'unavailable' : 'home');
   } catch {
-    if (version === routeVersion) renderGate(true);
+    if (version === routeVersion) gate.show('unavailable');
   }
 }
 
