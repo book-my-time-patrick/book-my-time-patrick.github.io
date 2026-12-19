@@ -65,9 +65,24 @@ export function renderInvitation(root: HTMLElement, token: string, gate: ReturnT
       const allowDirect = showCalendar && invitation.permissions.modes.includes('direct');
       const allowOpen = invitation.permissions.modes.includes('open');
       const showBooking = showCalendar || allowRequest || allowOpen;
+      // Reuse the verified response: fetching /invite again counts a second visit.
+      const name = invitation.profile.displayName;
+      const description = invitation.preview ? '受邀者预览 · 不会创建真实预约'
+        : name ? `来自 ${name} 的专属邀请` : '你的专属邀请已通过验证';
+      await new Promise<void>(resolve => {
+        const enter = () => {
+          controller.signal.removeEventListener('abort', enter);
+          resolve();
+        };
+        controller.signal.addEventListener('abort', enter);
+        gate.show({ kind: 'welcome', description, booking: showBooking, enter });
+      });
+      if (!alive) return;
+      const expires = typeof invitation.expiresAt === 'number' ? invitation.expiresAt : Date.parse(invitation.expiresAt);
+      if (expires <= Date.now()) { unavailable(); return; }
       const modules = invitation.permissions.modules.filter(name => name !== 'calendar' && !(showCity && name === 'travel') && Object.hasOwn(moduleNames, name));
       const shown = invitation.content && typeof invitation.content === 'object' ? invitation.content : {};
-      const displayName = invitation.profile.displayName ? `${e(invitation.profile.displayName)} 的预约空间` : '你的专属邀请';
+      const displayName = name ? `${e(name)} 的预约空间` : '你的专属邀请';
       const intro = allowRequest || allowDirect
         ? '选一个合适的时间，填写预约信息。' + (allowOpen ? '也可以报名开放局。' : '')
         : allowOpen ? '查看开放局，选一场合适的活动见面。' : showCalendar ? '查看本次邀请提供的预约时段。' : '';
@@ -96,10 +111,13 @@ export function renderInvitation(root: HTMLElement, token: string, gate: ReturnT
   }
   function connectionError(message: string) {
     if (!alive) return;
-    gate.show('offline', () => {
-      gate.show('verifying');
-      void load();
-    }, message);
+    gate.show({
+      kind: 'offline', description: message,
+      retry() {
+        gate.show('verifying');
+        void load();
+      },
+    });
   }
   void load();
   return () => {

@@ -3,12 +3,14 @@ import { inviteFragment } from './invite-link';
 import { siteMark } from './ui';
 import type { AgentState, ParticleAgent } from './particle-agent';
 
-type View = 'home' | 'verifying' | 'unavailable' | 'offline';
+type View = 'home' | 'verifying' | 'unavailable'
+  | { kind: 'offline'; description: string; retry: () => void }
+  | { kind: 'welcome'; description: string; booking: boolean; enter: () => void };
 const titles = {
-  home: '仅限受邀访问', verifying: '正在确认邀请…', unavailable: '链接暂时无法使用', offline: '暂时无法连接',
+  home: '仅限受邀访问', verifying: '正在确认邀请…', welcome: '欢迎来访', unavailable: '链接暂时无法使用', offline: '暂时无法连接',
 };
 const descriptions = {
-  home: '请使用邀请人发送的专属链接进入', verifying: '正在连接预约服务', unavailable: '请向邀请人获取可用的邀请链接。', offline: '请检查网络后重试。这不会影响你的邀请有效期。',
+  home: '请使用邀请人发送的专属链接进入', verifying: '正在连接预约服务', unavailable: '请向邀请人获取可用的邀请链接。',
 };
 
 const icon = (paths: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -27,9 +29,9 @@ let motionOverride: boolean | undefined;
 export function createGate(root: HTMLElement) {
   let current: ReturnType<typeof mount> | undefined;
   return {
-    show(view: View, retry?: () => void, description?: string) {
-      current ??= mount(root, view);
-      current.update(view, retry, description);
+    show(view: View) {
+      current ??= mount(root);
+      current.update(view);
     },
     hide() {
       current?.destroy();
@@ -38,7 +40,7 @@ export function createGate(root: HTMLElement) {
   };
 }
 
-function mount(root: HTMLElement, initial: View) {
+function mount(root: HTMLElement) {
   root.innerHTML = `
     <main class="gate">
       <canvas class="gate-canvas" aria-hidden="true"></canvas>
@@ -112,17 +114,15 @@ function mount(root: HTMLElement, initial: View) {
       setMotion(paused);
     }
   }
-  // Give direct links a chance to finish verifying before building a point cloud.
-  const artworkTimer = window.setTimeout(() => {
-    void startArtwork().catch(() => { /* The form works without the optional artwork. */ });
-  }, initial === 'verifying' ? 240 : 0);
+  // Load the portrait alongside verification and keep it mounted until entry.
+  void startArtwork().catch(() => { /* Entry remains usable if the artwork fails to load. */ });
 
   function linkForm(invalid: boolean) {
     actions.innerHTML = `<form class="gate-form" autocomplete="off" novalidate>
       ${link}
       <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1024"
         placeholder="${invalid ? '粘贴新的邀请链接' : '粘贴邀请链接'}" aria-label="邀请链接" aria-describedby="gate-error">
-      <button type="submit" aria-label="进入预约" title="进入预约">${arrow}</button>
+      <button type="submit" aria-label="验证邀请链接" title="验证邀请链接">${arrow}</button>
     </form><p role="alert" id="gate-error"></p>`;
     const input = actions.querySelector('input')!;
     const error = actions.querySelector('p')!;
@@ -151,18 +151,24 @@ function mount(root: HTMLElement, initial: View) {
   }
 
   return {
-    update(view: View, retry?: () => void, description?: string) {
-      gate.querySelector('h1')!.textContent = titles[view];
-      gate.querySelector('.gate-copy')!.textContent = description ?? descriptions[view];
-      pose(view === 'home' ? 'idle' : view === 'verifying' ? 'thinking' : 'error');
+    update(view: View) {
+      const kind = typeof view === 'string' ? view : view.kind;
+      gate.querySelector('h1')!.textContent = titles[kind];
+      gate.querySelector('.gate-copy')!.textContent = typeof view === 'string' ? descriptions[view] : view.description;
+      pose(kind === 'home' || kind === 'welcome' ? 'idle' : kind === 'verifying' ? 'thinking' : 'error');
       if (view === 'home' || view === 'unavailable') linkForm(view === 'unavailable');
-      else if (view === 'offline') {
+      else if (view === 'verifying') actions.replaceChildren();
+      else if (view.kind === 'offline') {
         actions.innerHTML = '<button type="button" id="retry-invitation">重新连接</button> <a href="#/">返回首页</a>';
-        actions.querySelector('button')!.onclick = () => retry?.();
-      } else actions.replaceChildren();
+        actions.querySelector('button')!.onclick = view.retry;
+      } else {
+        actions.innerHTML = `<button type="button" id="enter-invitation">${view.booking ? '进入预约空间' : '查看邀请内容'} ${arrow}</button>`;
+        const enter = actions.querySelector('button')!;
+        enter.onclick = view.enter;
+        enter.onpointerenter = () => agent?.ripple();
+      }
     },
     destroy() {
-      clearTimeout(artworkTimer);
       clearInterval(timer);
       reduced.removeEventListener('change', onPreference);
       agent?.destroy();
