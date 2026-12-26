@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方案 B · 瑞士精密工具风（Precision Executive）— 风格解析与多页样例</title>
+<style>
+/* ==========================================================================
+   方案 B：瑞士精密工具风（Precision Executive / Linear × Notion Calendar）
+   零外链、纯原生 CSS Design Tokens，可直接双击在浏览器离线体验
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  /* Surface & Canvas */
+  --bg-canvas: #F8F9FB;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F3F6;
+  --bg-recess: #F9FAFC;
+
+  /* Ink */
+  --ink-primary: #0F1115;
+  --ink-secondary: #525866;
+  --ink-tertiary: #868D9B;
+
+  /* Borders */
+  --border-subtle: #EBEEF3;
+  --border-default: #DCE0E8;
+  --border-strong: #C2C8D4;
+
+  /* Brand & Signal (Graphite + Precision Royal Cobalt) */
+  --accent-primary: #111318;
+  --accent-primary-hover: #262A34;
+  --accent-on-primary: #FFFFFF;
+  --accent-signal: #1D4ED8;
+  --accent-signal-fill: #1D4ED8;
+  --accent-signal-soft: #EFF4FF;
+  --accent-signal-line: #C7D9FE;
+
+  /* Semantic & Calendar (Notion Calendar / Cron precision) */
+  --slot-free-bg: #ECFDF5;
+  --slot-free-hover: #D8F8EA;
+  --slot-free-bar: #0D9468;
+  --slot-free-ink: #065F46;
+  --slot-busy-bg: #EEF1F6;
+  --slot-busy-bar: #94A3B8;
+  --slot-busy-ink: #475569;
+  --slot-past: #F5F6F9;
+  --slot-selected-bg: #1D4ED8;
+  --slot-selected-ink: #FFFFFF;
+  --today: #E11D48;
+
+  /* Open Session Categories */
+  --open-blue: #2563EB;
+  --open-indigo: #4F46E5;
+  --open-emerald: #059669;
+  --open-amber: #C27803;
+  --open-mix: 11%;
+
+  /* Status */
+  --status-ok-bg: #ECFDF5;
+  --status-ok-ink: #065F46;
+  --status-ok-dot: #10B981;
+  --status-warn-bg: #FFFBEB;
+  --status-warn-ink: #92400E;
+  --status-warn-dot: #D97706;
+  --status-err-bg: #FEF2F2;
+  --status-err-ink: #991B1B;
+  --status-err-dot: #E11D48;
+  --status-info-bg: #EFF4FF;
+  --status-info-ink: #1E40AF;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Tighter Swiss 4-Step Radius */
+  --r-slot: 4px;
+  --r-ctrl: 6px;
+  --r-card: 10px;
+  --r-pill: 999px;
+
+  /* Subtle Structural Shadow */
+  --shadow-card: 0 1px 2px rgba(15, 17, 21, 0.04);
+  --shadow-float: 0 10px 30px rgba(15, 17, 21, 0.08), 0 1px 2px rgba(15, 17, 21, 0.05);
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent-signal);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #090A0D;
+  --bg-surface: #111318;
+  --bg-subtle: #181B22;
+  --bg-recess: #0D0F14;
+
+  --ink-primary: #F3F4F6;
+  --ink-secondary: #98A0AE;
+  --ink-tertiary: #666E7D;
+
+  --border-subtle: #1C1F27;
+  --border-default: #272B36;
+  --border-strong: #3A4050;
+
+  --accent-primary: #F3F4F6;
+  --accent-primary-hover: #FFFFFF;
+  --accent-on-primary: #090A0D;
+  --accent-signal: #60A5FA;
+  --accent-signal-fill: #2563EB;
+  --accent-signal-soft: #13203A;
+  --accent-signal-line: #1E3A6E;
+
+  --slot-free-bg: #0D251E;
+  --slot-free-hover: #13352B;
+  --slot-free-bar: #10B981;
+  --slot-free-ink: #A7F3D0;
+  --slot-busy-bg: #1B1F29;
+  --slot-busy-bar: #64748B;
+  --slot-busy-ink: #94A3B8;
+  --slot-past: #0E1015;
+  --slot-selected-bg: #2563EB;
+  --slot-selected-ink: #FFFFFF;
+  --today: #FB7185;
+
+  --open-blue: #60A5FA;
+  --open-indigo: #818CF8;
+  --open-emerald: #34D399;
+  --open-amber: #FBBF24;
+  --open-mix: 18%;
+
+  --status-ok-bg: #0D261F;
+  --status-ok-ink: #86EFAC;
+  --status-ok-dot: #10B981;
+  --status-warn-bg: #291E0B;
+  --status-warn-ink: #FCD34D;
+  --status-warn-dot: #F59E0B;
+  --status-err-bg: #2D1218;
+  --status-err-ink: #FDA4AF;
+  --status-err-dot: #FB7185;
+  --status-info-bg: #13203A;
+  --status-info-ink: #93C5FD;
+
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 46px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Top Showcase Bar ---------- */
+.showcase-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--bg-canvas) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.showcase-bar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 9px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.showcase-brand { display: flex; align-items: center; gap: 10px; }
+.showcase-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-signal);
+  background: var(--accent-signal-soft);
+  border: 1px solid var(--accent-signal-line);
+  padding: 2px 8px;
+  border-radius: var(--r-slot);
+}
+.showcase-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.02em; }
+.showcase-nav {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-ctrl);
+}
+.showcase-nav button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 5px 12px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+.showcase-nav button:hover { color: var(--ink-primary); }
+.showcase-nav button[aria-selected="true"] {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 17, 21, 0.08);
+}
+.showcase-controls { display: flex; align-items: center; gap: 8px; }
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  padding: 5px 11px;
+  border-radius: var(--r-ctrl);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 140ms var(--ease);
+}
+.chip-btn:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  border-color: var(--accent-primary);
+}
+
+/* ---------- Stage ---------- */
+.stage { max-width: 1320px; margin: 0 auto; padding: 26px 24px 64px; }
+.stage.mobile-preview { max-width: 438px; padding: 24px 20px 64px; }
+.mobile-frame-hint {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-tertiary);
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--r-ctrl);
+}
+.stage.mobile-preview .mobile-frame-hint { display: flex; }
+.view-panel { display: none; }
+.view-panel.active { display: block; animation: snapIn 160ms var(--ease); }
+@keyframes snapIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Shared Precision Components ---------- */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+  margin: 0 0 8px;
+}
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-ctrl);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 80ms var(--ease);
+}
+.btn:active:not(:disabled) { transform: scale(0.985); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  border-color: var(--accent-primary);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-primary-hover); }
+.btn-signal {
+  background: var(--accent-signal-fill);
+  color: #fff;
+  border-color: var(--accent-signal-fill);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.btn-signal:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-default);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--ink-secondary); }
+.btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); color: var(--ink-primary); }
+.btn-danger { background: transparent; color: var(--ink-secondary); }
+.btn-danger:hover:not(:disabled) { background: var(--status-err-bg); color: var(--status-err-ink); }
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+.input, .select, .textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 11px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 13px;
+  transition: border-color 130ms var(--ease), box-shadow 130ms var(--ease);
+}
+.input:hover, .select:hover, .textarea:hover { border-color: var(--border-strong); }
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--accent-signal);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-signal) 16%, transparent);
+}
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23868D9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+.textarea { min-height: 68px; resize: vertical; line-height: 1.55; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.pill::before { content: ""; width: 5.5px; height: 5.5px; border-radius: 50%; background: currentColor; }
+.pill-ok { background: var(--status-ok-bg); color: var(--status-ok-ink); }
+.pill-ok::before { background: var(--status-ok-dot); }
+.pill-warn { background: var(--status-warn-bg); color: var(--status-warn-ink); }
+.pill-warn::before { background: var(--status-warn-dot); }
+.pill-err { background: var(--status-err-bg); color: var(--status-err-ink); }
+.pill-err::before { background: var(--status-err-dot); }
+.pill-signal { background: var(--accent-signal-soft); color: var(--accent-signal); }
+.pill-signal::before { background: var(--accent-signal); }
+.pill-muted { background: var(--bg-subtle); color: var(--ink-secondary); }
+.pill-muted::before { background: var(--ink-tertiary); }
+
+.site-mark { width: 26px; height: 26px; flex: none; }
+
+/* ---------- VIEW 1: 风格解析 ---------- */
+.analysis-hero {
+  padding: 32px 36px;
+  margin-bottom: 20px;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--border-subtle) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-subtle) 55%, transparent) 1px, transparent 1px),
+    var(--bg-surface);
+  background-size: 32px 32px;
+}
+.analysis-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+.analysis-hero h1 {
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  margin: 0 0 12px;
+}
+.analysis-hero p.lead {
+  color: var(--ink-secondary);
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0 0 18px;
+  max-width: 580px;
+}
+.keyword-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.keyword-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: var(--r-slot);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+}
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.analysis-card { padding: 22px 24px; }
+.analysis-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.analysis-card h2 { font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.analysis-num { font-family: var(--font-mono); font-size: 11px; color: var(--accent-signal); }
+
+.swatch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.swatch { border: 1px solid var(--border-subtle); border-radius: var(--r-ctrl); overflow: hidden; background: var(--bg-recess); }
+.swatch-color { height: 44px; border-bottom: 1px solid var(--border-subtle); }
+.swatch-meta { padding: 7px 9px; }
+.swatch-name { font-size: 12px; font-weight: 600; display: block; }
+.swatch-hex { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-tertiary); }
+
+.type-specimen { display: grid; gap: 12px; }
+.type-row {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.type-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-tertiary); line-height: 1.5; }
+
+.diff-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.diff-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-tertiary);
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.diff-table td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+.diff-table tr:last-child td { border-bottom: 0; }
+.diff-old { color: var(--ink-tertiary); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--today) 45%, transparent); }
+.diff-new { color: var(--ink-primary); font-weight: 500; }
+
+/* ---------- VIEW 2: 入口门厅 ---------- */
+.sub-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.sub-toolbar-note { font-size: 12px; color: var(--ink-secondary); }
+.gate-shell {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-float);
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.gate-shell.gate-matrix {
+  background:
+    linear-gradient(to right, rgba(255,255,255,0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.028) 1px, transparent 1px),
+    radial-gradient(ellipse 46% 36% at 50% 34%, rgba(96, 165, 250, 0.11), transparent 72%),
+    #090A0D;
+  background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+  color: #F3F4F6;
+  border-color: #242934;
+}
+.gate-shell.gate-swiss {
+  background:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px),
+    var(--bg-canvas);
+  background-size: 44px 44px;
+  color: var(--ink-primary);
+}
+.gate-top, .gate-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  font-size: 12px;
+}
+.gate-matrix .gate-muted { color: #8A93A5; }
+.gate-swiss .gate-muted { color: var(--ink-tertiary); }
+.gate-mid {
+  margin: auto;
+  padding: 20px 24px 36px;
+  text-align: center;
+  max-width: 520px;
+  width: 100%;
+}
+.gate-art {
+  width: 240px;
+  height: 170px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+}
+.gate-swiss .gate-art {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 24px;
+}
+.gate-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border-radius: var(--r-slot);
+  margin-bottom: 16px;
+}
+.gate-matrix .gate-kicker {
+  color: #93C5FD;
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+}
+.gate-swiss .gate-kicker {
+  color: var(--accent-signal);
+  background: var(--accent-signal-soft);
+  border: 1px solid var(--accent-signal-line);
+}
+.gate-h1 {
+  font-size: clamp(28px, 3.8vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+.gate-desc { font-size: 14px; line-height: 1.75; margin: 0 auto 26px; max-width: 390px; }
+.gate-matrix .gate-desc { color: #9CA3B2; }
+.gate-swiss .gate-desc { color: var(--ink-secondary); }
+/* Command-bar style input */
+.gate-cmd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 14px;
+  border-radius: var(--r-card);
+  max-width: 440px;
+  margin: 0 auto;
+}
+.gate-matrix .gate-cmd {
+  background: #111318;
+  border: 1px solid #2A303D;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 14px 34px rgba(0,0,0,0.45);
+}
+.gate-swiss .gate-cmd {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-float);
+}
+.gate-cmd input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  height: 38px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  outline: none;
+}
+.gate-matrix .gate-cmd input { color: #F3F4F6; }
+.gate-cmd button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-ctrl);
+  border: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  flex: none;
+}
+.gate-matrix .gate-cmd button { background: #F3F4F6; color: #090A0D; }
+.gate-matrix .gate-cmd button:hover { background: #FFFFFF; }
+.gate-swiss .gate-cmd button { background: var(--accent-primary); color: var(--accent-on-primary); }
+.gate-bottom {
+  border-top: 1px solid rgba(255,255,255,0.07);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.gate-swiss .gate-bottom { border-top-color: var(--border-default); background: color-mix(in srgb, var(--bg-surface) 80%, transparent); }
+
+/* ---------- VIEW 3: 邀请预约页 ---------- */
+.inv-wrap { max-width: 1200px; margin: 0 auto; }
+.inv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.inv-host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.host-monogram {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-ctrl);
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  flex: none;
+}
+.inv-host h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 2px; }
+.inv-host p { font-size: 12.5px; color: var(--ink-secondary); margin: 0; }
+.inv-meta-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.meta-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: var(--r-slot);
+  border: 1px solid var(--border-default);
+  background: var(--bg-recess);
+  color: var(--ink-secondary);
+}
+
+.booking-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 24px;
+}
+.cal-card { padding: 16px; }
+.cal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.cal-period { display: flex; align-items: baseline; gap: 8px; }
+.cal-period strong { font-size: 18px; font-weight: 600; letter-spacing: -0.03em; }
+.cal-period span { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-tertiary); }
+.cal-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--r-ctrl);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 4px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 17, 21, 0.08);
+}
+.nav-pills { display: inline-flex; gap: 3px; }
+.nav-pills button {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.nav-pills button:hover { background: var(--bg-subtle); }
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  margin-bottom: 10px;
+}
+.cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.cal-key { width: 13px; height: 10px; border-radius: 3px; display: inline-block; }
+.cal-key.free { background: var(--slot-free-bg); border-left: 2.5px solid var(--slot-free-bar); }
+.cal-key.busy { background: var(--slot-busy-bg); border-left: 2.5px solid var(--slot-busy-bar); }
+.cal-key.sel { background: var(--slot-selected-bg); }
+.cal-key.open { background: color-mix(in srgb, var(--open-blue) 22%, var(--bg-surface)); border-left: 2.5px solid var(--open-blue); }
+.cal-legend-tz { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-tertiary); }
+
+/* Notion Calendar / Cron style Grid */
+.cal-grid-wrap { position: relative; overflow-x: auto; }
+.cal-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  border-top: 1px solid var(--border-default);
+}
+.cal-table th, .cal-table td { border-left: 1px solid var(--border-subtle); }
+.cal-table th:first-child, .cal-table td:first-child { border-left: 0; }
+.cal-table thead th {
+  padding: 7px 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-default);
+  font-weight: 500;
+  color: var(--ink-secondary);
+  font-size: 11px;
+}
+.cal-table thead th:first-child { width: 46px; }
+.cal-day-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-ctrl);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-left: 4px;
+}
+.is-today .cal-day-num { background: var(--today); color: #fff; }
+.city-row th { font-family: var(--font-mono); font-size: 10px; color: var(--ink-tertiary); padding: 4px 2px; border-bottom: 1px solid var(--border-default); }
+.city-row td { padding: 3px 4px; border-bottom: 1px solid var(--border-default); text-align: center; }
+.city-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: var(--r-slot);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+.cal-table tbody th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ink-tertiary);
+  vertical-align: top;
+  text-align: right;
+  padding: 2px 7px 0 0;
+}
+.cal-table tbody td {
+  height: 23px;
+  padding: 1px 2px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.cal-table tbody tr.hour-end td { border-bottom-color: var(--border-default); }
+.slot {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: var(--r-slot);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  text-align: left;
+  background: transparent;
+  transition: background-color 110ms var(--ease);
+}
+.slot-past { background: var(--slot-past); cursor: default; }
+.slot-busy {
+  background: var(--slot-busy-bg);
+  border-left: 2px solid var(--slot-busy-bar);
+  color: var(--slot-busy-ink);
+  font-family: var(--font-sans);
+  cursor: default;
+}
+.slot-free {
+  background: var(--slot-free-bg);
+  border-left: 2px solid var(--slot-free-bar);
+  color: var(--slot-free-ink);
+}
+.slot-free:hover { background: var(--slot-free-hover); }
+/* Cron-clean mode toggle on calendar */
+.cal-minimal .slot-free { background: transparent; border-left-color: transparent; color: transparent; }
+.cal-minimal .slot-free:hover { background: var(--accent-signal-soft); color: var(--accent-signal); border-left-color: var(--accent-signal); }
+.slot-selected {
+  background: var(--slot-selected-bg) !important;
+  color: var(--slot-selected-ink) !important;
+  border-left: 2px solid rgba(255,255,255,0.55) !important;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.slot-open {
+  background: color-mix(in srgb, var(--open-blue) var(--open-mix), var(--bg-surface));
+  border-left: 2px solid var(--open-blue);
+  color: color-mix(in srgb, var(--open-blue) 74%, var(--ink-primary));
+  font-family: var(--font-sans);
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.slot-open:hover { box-shadow: inset 0 0 0 1px var(--open-blue); }
+.now-marker {
+  position: absolute;
+  left: 46px;
+  right: 0;
+  top: 174px;
+  border-top: 1.5px solid var(--today);
+  pointer-events: none;
+  z-index: 4;
+}
+.now-marker::before {
+  content: "11:20";
+  position: absolute;
+  left: -42px;
+  top: -8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  background: var(--today);
+  color: #fff;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* Sticky Panel */
+.panel-card { padding: 18px; position: sticky; top: 72px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.panel-head h2 { font-size: 15.5px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.panel-choice {
+  padding: 9px 11px;
+  border-radius: var(--r-ctrl);
+  background: var(--accent-signal-soft);
+  border: 1px solid var(--accent-signal-line);
+  margin: 10px 0 12px;
+}
+.panel-choice-label { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-signal); display: block; margin-bottom: 2px; }
+.panel-choice strong { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-primary); }
+.form-stack { display: grid; gap: 10px; }
+.form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Swiss Specification Index Profile */
+.spec-profile { overflow: hidden; }
+.spec-profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-recess);
+}
+.spec-profile-head h2 { font-size: 13.5px; font-weight: 600; margin: 0; }
+.spec-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.spec-row:last-child { border-bottom: 0; }
+.spec-key {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.spec-key code { font-family: var(--font-mono); font-size: 11px; color: var(--accent-signal); font-weight: 500; }
+.spec-val { font-size: 13px; color: var(--ink-secondary); line-height: 1.75; }
+.contact-inline { display: flex; flex-wrap: wrap; gap: 8px; }
+.copy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--border-default);
+  background: var(--bg-recess);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-primary);
+}
+.copy-chip:hover { border-color: var(--accent-signal); color: var(--accent-signal); }
+
+/* ---------- VIEW 4: 管理后台 ---------- */
+.admin-shell {
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  box-shadow: var(--shadow-card);
+}
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 22px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.admin-body { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 570px; }
+.admin-sidebar {
+  padding: 16px 12px;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.admin-group + .admin-group { margin-top: 18px; }
+.admin-group-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-tertiary);
+  padding: 0 9px 6px;
+  margin: 0;
+}
+.admin-nav-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 7px 9px;
+  border-radius: var(--r-ctrl);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 1px;
+  text-align: left;
+}
+.admin-nav-btn:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+.admin-nav-btn[aria-current="page"] { background: var(--bg-subtle); color: var(--ink-primary); font-weight: 600; }
+.nav-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-tertiary); }
+.admin-nav-btn[aria-current="page"] .nav-count { color: var(--accent-signal); }
+
+.admin-main { padding: 22px 26px; }
+.admin-main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.admin-main-head h1 { font-size: 21px; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 2px; }
+.admin-main-head p { margin: 0; font-size: 12.5px; color: var(--ink-secondary); }
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-card);
+  background: var(--bg-surface);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.kpi-box { padding: 13px 16px; border-right: 1px solid var(--border-subtle); }
+.kpi-box:last-child { border-right: 0; }
+.kpi-label { font-family: var(--font-mono); font-size: 11px; color: var(--ink-tertiary); display: block; margin-bottom: 4px; }
+.kpi-val { font-family: var(--font-mono); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 11px; color: var(--accent-signal); margin-left: 6px; }
+
+.list-card { overflow: hidden; }
+.list-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-recess);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 18px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: center;
+  transition: background-color 120ms var(--ease);
+}
+.list-row:last-child { border-bottom: 0; }
+.list-row:hover { background: var(--bg-recess); }
+.list-row-title { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap; }
+.list-row-title strong { font-size: 13.5px; font-weight: 600; }
+.list-row-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+.list-row-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.list-row-actions .btn { min-height: 30px; padding: 0 10px; font-size: 12px; }
+
+/* ---------- VIEW 5: 组件规范 ---------- */
+.kit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.kit-card { padding: 22px; }
+.kit-card h3 { font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
+.kit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.kit-row:last-child { margin-bottom: 0; }
+.banner { padding: 10px 13px; border-radius: var(--r-ctrl); font-size: 12.5px; line-height: 1.55; border: 1px solid transparent; margin-bottom: 8px; }
+.banner:last-child { margin-bottom: 0; }
+.banner-info { background: var(--status-info-bg); color: var(--status-info-ink); border-color: var(--accent-signal-line); }
+.banner-ok { background: var(--status-ok-bg); color: var(--status-ok-ink); border-color: color-mix(in srgb, var(--status-ok-dot) 30%, transparent); }
+.banner-warn { background: var(--status-warn-bg); color: var(--status-warn-ink); border-color: color-mix(in srgb, var(--status-warn-dot) 30%, transparent); }
+.banner-err { background: var(--status-err-bg); color: var(--status-err-ink); border-color: color-mix(in srgb, var(--status-err-dot) 30%, transparent); }
+
+dialog.sample-dialog {
+  width: min(440px, calc(100vw - 32px));
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-card);
+  padding: 20px;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-float);
+}
+dialog.sample-dialog::backdrop { background: rgba(9, 10, 13, 0.6); backdrop-filter: blur(4px); }
+
+/* Mobile preview */
+.stage.mobile-preview .analysis-hero-grid,
+.stage.mobile-preview .analysis-grid,
+.stage.mobile-preview .booking-split,
+.stage.mobile-preview .admin-body,
+.stage.mobile-preview .kit-grid,
+.stage.mobile-preview .spec-row { grid-template-columns: 1fr; }
+.stage.mobile-preview .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+.stage.mobile-preview .kpi-box { border-bottom: 1px solid var(--border-subtle); }
+.stage.mobile-preview .swatch-grid { grid-template-columns: repeat(2, 1fr); }
+.stage.mobile-preview .admin-sidebar { display: none; }
+.stage.mobile-preview .panel-card { position: static; }
+.stage.mobile-preview .list-row { grid-template-columns: 1fr; }
+
+@media (max-width: 900px) {
+  .analysis-hero-grid, .analysis-grid, .booking-split, .admin-body, .kit-grid, .spec-row { grid-template-columns: 1fr; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .admin-sidebar { display: none; }
+  .panel-card { position: static; }
+}
+</style>
+</head>
+<body>
+
+<header class="showcase-bar">
+  <div class="showcase-bar-inner">
+    <div class="showcase-brand">
+      <span class="showcase-tag">PLAN B</span>
+      <span class="showcase-title">瑞士精密工具风 · Precision Executive</span>
+    </div>
+    <nav class="showcase-nav" role="tablist" aria-label="样例视图切换">
+      <button type="button" role="tab" data-view="analysis" aria-selected="true">风格解析</button>
+      <button type="button" role="tab" data-view="gate" aria-selected="false">入口门厅</button>
+      <button type="button" role="tab" data-view="invitation" aria-selected="false">邀请预约页</button>
+      <button type="button" role="tab" data-view="admin" aria-selected="false">管理后台</button>
+      <button type="button" role="tab" data-view="kit" aria-selected="false">组件规范</button>
+    </nav>
+    <div class="showcase-controls">
+      <button type="button" class="chip-btn" id="toggle-mobile" aria-pressed="false">手机宽度 390px</button>
+      <button type="button" class="chip-btn" id="toggle-theme" aria-pressed="false">切换深色 ◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="mobile-frame-hint">
+    <span>MOBILE PREVIEW · 390px</span>
+    <span>点击右上角恢复桌面宽度</span>
+  </div>
+
+  <!-- ==================== VIEW 1: 风格解析 ==================== -->
+  <section class="view-panel active" id="view-analysis">
+    <div class="card analysis-hero">
+      <div class="analysis-hero-grid">
+        <div>
+          <p class="eyebrow">DESIGN DIRECTION B · SWISS PRECISION × LINEAR / CRON</p>
+          <h1>极净冷灰、1px 精密网格与克制皇家钴蓝</h1>
+          <p class="lead">
+            对标 <strong>Linear、Stripe、Notion Calendar（Cron）与 Cal.com</strong> 的顶级工具美学。
+            全站去掉情绪化装饰与紫色霓虹，用极致干净的中性冷灰阶、紧凑高密度布局、等宽数据徽标、
+            以及深色模式下的 1px 顶部微光边线，营造“高效、严谨、极度专业”的科技投资人与硅谷创始人级体验。
+          </p>
+          <div class="keyword-row">
+            <span class="keyword-tag">Graphite #111318 + Cobalt #1D4ED8</span>
+            <span class="keyword-tag">Notion Calendar 级事件块</span>
+            <span class="keyword-tag">全无衬线 + 等宽数字徽标</span>
+            <span class="keyword-tag">精密圆角 4/6/10/999px</span>
+            <span class="keyword-tag">原生 CSS · 极速零外链</span>
+          </div>
+        </div>
+        <!-- Precision SVG Architectural Diagram -->
+        <svg viewBox="0 0 360 230" width="100%" aria-label="方案 B 精密层级结构图">
+          <rect x="1" y="1" width="358" height="228" rx="10" fill="var(--bg-recess)" stroke="var(--border-default)"/>
+          <text x="18" y="25" fill="var(--accent-signal)" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2">PRECISION GRID · SYSTEM SPEC</text>
+          <rect x="18" y="39" width="324" height="36" rx="6" fill="var(--bg-canvas)" stroke="var(--border-default)"/>
+          <rect x="30" y="50" width="14" height="14" rx="3" fill="#F8F9FB" stroke="#C2C8D4"/>
+          <text x="52" y="54" fill="var(--ink-primary)" font-size="11" font-weight="600">L0 冷白画布 / 深石墨黑</text>
+          <text x="52" y="68" fill="var(--ink-tertiary)" font-family="ui-monospace, monospace" font-size="9.5">Light #F8F9FB · Dark #090A0D (零色偏中性灰)</text>
+
+          <rect x="18" y="83" width="324" height="36" rx="6" fill="var(--bg-surface)" stroke="var(--border-default)"/>
+          <rect x="30" y="94" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#DCE0E8"/>
+          <text x="52" y="98" fill="var(--ink-primary)" font-size="11" font-weight="600">L1 锐利面板 Surface (10px)</text>
+          <text x="52" y="112" fill="var(--ink-tertiary)" font-family="ui-monospace, monospace" font-size="9.5">清晰 1px 细线 + 深色顶部高光边，摒弃模糊重投影</text>
+
+          <rect x="18" y="127" width="324" height="36" rx="6" fill="var(--bg-surface)" stroke="var(--accent-signal-line)"/>
+          <rect x="30" y="138" width="14" height="14" rx="3" fill="#111318"/>
+          <rect x="48" y="138" width="14" height="14" rx="3" fill="#1D4ED8"/>
+          <text x="70" y="142" fill="var(--ink-primary)" font-size="11" font-weight="600">L2 石墨行动 + 信号钴蓝</text>
+          <text x="70" y="156" fill="var(--ink-tertiary)" font-family="ui-monospace, monospace" font-size="9.5">CTA #111318 · 选中/焦态信号 #1D4ED8 / #60A5FA</text>
+
+          <rect x="18" y="171" width="324" height="40" rx="6" fill="var(--slot-busy-bg)" stroke="var(--border-default)"/>
+          <rect x="28" y="182" width="3" height="18" rx="1.5" fill="#94A3B8"/>
+          <rect x="36" y="182" width="3" height="18" rx="1.5" fill="#0D9468"/>
+          <rect x="44" y="182" width="3" height="18" rx="1.5" fill="#2563EB"/>
+          <text x="56" y="188" fill="var(--ink-primary)" font-size="11" font-weight="600">L3 2px 左侧导轨事件块</text>
+          <text x="56" y="202" fill="var(--ink-secondary)" font-family="ui-monospace, monospace" font-size="9.5">占用=柔和冷灰块 · 可约=高密绿或Cron留白可切</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="analysis-grid">
+      <div class="card analysis-card">
+        <div class="analysis-card-head">
+          <h2>01 · 色彩令牌（Radix Slate 中性灰阶逻辑）</h2>
+          <span class="analysis-num">LIGHT / DARK</span>
+        </div>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--bg-canvas)"></div>
+            <div class="swatch-meta"><span class="swatch-name">画布 Canvas</span><span class="swatch-hex">#F8F9FB / #090A0D</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--bg-surface)"></div>
+            <div class="swatch-meta"><span class="swatch-name">面板 Surface</span><span class="swatch-hex">#FFFFFF / #111318</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--accent-primary)"></div>
+            <div class="swatch-meta"><span class="swatch-name">主按钮 Graphite</span><span class="swatch-hex">#111318 / #F3F4F6</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--accent-signal-fill)"></div>
+            <div class="swatch-meta"><span class="swatch-name">信号钴蓝 Signal</span><span class="swatch-hex">#1D4ED8 / #2563EB</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--slot-free-bar)"></div>
+            <div class="swatch-meta"><span class="swatch-name">翡翠绿 Free</span><span class="swatch-hex">#0D9468 / #10B981</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--today)"></div>
+            <div class="swatch-meta"><span class="swatch-name">瑞士红 Today</span><span class="swatch-hex">#E11D48 / #FB7185</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card analysis-card">
+        <div class="analysis-card-head">
+          <h2>02 · 排版体系（精密几何无衬线 + 等宽数字）</h2>
+          <span class="analysis-num">TIGHT TRACKING</span>
+        </div>
+        <div class="type-specimen">
+          <div class="type-row">
+            <div class="type-meta">Title / H1<br>Sans · 28–38px<br>-0.035em</div>
+            <div style="font-size:26px;font-weight:600;letter-spacing:-0.035em;line-height:1.2;">Patrick · Appointment Space</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">Panel / H2<br>Sans · 16–18px<br>w600</div>
+            <div style="font-size:17px;font-weight:600;letter-spacing:-0.02em;">2026年12月 · 可预约时段总览</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">Body / Control<br>Sans · 13px<br>w400 / w500</div>
+            <div style="font-size:13px;color:var(--ink-secondary);">点选或拖动选择空闲时间段，确认后自动向双方发送 .ics 日程附件。</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">Data / Code<br>Mono · 11–12px<br>tabular-nums</div>
+            <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-signal);">[W53] 2026-12-28 14:00–15:00 · Asia/Shanghai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card analysis-card">
+      <div class="analysis-card-head">
+        <h2>03 · 与现版代码及方案 A 的关键差异</h2>
+        <span class="analysis-num">WHY PLAN B</span>
+      </div>
+      <table class="diff-table">
+        <thead>
+          <tr><th style="width:160px">维度</th><th style="width:42%">现版代码问题</th><th>方案 B 精密升级</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>入口门厅</strong></td>
+            <td class="diff-old">赛博紫光晕 + 发光圆形提交按钮 + 黑点密码框</td>
+            <td class="diff-new">黑曜石微格 + 银蓝星阵（或纯瑞士白底网格）+ 命令栏式链接输入框（明文等宽）</td>
+          </tr>
+          <tr>
+            <td><strong>预约页顶栏</strong></td>
+            <td class="diff-old">占高较大的深紫波浪横幅，与苹果浅蓝皮肤不搭</td>
+            <td class="diff-new">极简 1 行高管名片工具栏（首字徽标 + 姓名 + 在线状态 + 城市/有效期徽标），首屏把更多空间让给整周日历</td>
+          </tr>
+          <tr>
+            <td><strong>周历网格</strong></td>
+            <td class="diff-old">斜纹占用块略显杂乱，高饱和绿块 + 紫按钮跳跃</td>
+            <td class="diff-new">Notion Calendar 风格柔和冷灰占用块 + 2px 左侧导轨，支持一键切换“可约高亮 / Cron 极简留白”，选中态为清晰皇家钴蓝</td>
+          </tr>
+          <tr>
+            <td><strong>个人展示区</strong></td>
+            <td class="diff-old">底部散落四个纯文本卡片</td>
+            <td class="diff-new">收口为一张“瑞士索引规格表”单卡片（左列编号标题 + 右列内容），联系方式为等宽可点击复制胶囊</td>
+          </tr>
+          <tr>
+            <td><strong>管理后台</strong></td>
+            <td class="diff-old">新旧蓝紫混杂、无深色、白框套白框</td>
+            <td class="diff-new">Linear 风格精密工作台：连体四格 KPI 指标条 + 紧凑细线列表 + 原生支持深色模式（含 1px 顶部微光）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: 入口门厅 ==================== -->
+  <section class="view-panel" id="view-gate">
+    <div class="sub-toolbar">
+      <div class="seg" role="group" aria-label="门厅风格切换">
+        <button type="button" data-gate-style="matrix" aria-pressed="true">选项 B1 · 精密星阵黑曜石（保留粒子）</button>
+        <button type="button" data-gate-style="swiss" aria-pressed="false">选项 B2 · 瑞士白底坐标网格（纯排版）</button>
+      </div>
+      <span class="sub-toolbar-note">特点：命令栏式输入框（Command Bar）+ 冷静银蓝微尘粒子，零紫光、极致理性。</span>
+    </div>
+
+    <div class="gate-shell gate-matrix" id="gate-demo">
+      <header class="gate-top">
+        <div style="display:inline-flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-0.01em;">
+          <svg class="site-mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <g transform="rotate(38 20 20)">
+              <ellipse cx="14" cy="20" rx="9" ry="15"/><ellipse cx="20" cy="20" rx="9" ry="15"/><ellipse cx="26" cy="20" rx="9" ry="15"/>
+            </g>
+          </svg>
+          受邀预约
+        </div>
+        <span class="gate-muted" style="font-family:var(--font-mono);font-size:11px;">STATUS: INVITE_ONLY</span>
+      </header>
+
+      <div class="gate-mid">
+        <div class="gate-art" id="gate-art-matrix">
+          <svg viewBox="0 0 240 170" width="240" height="170" aria-hidden="true">
+            <defs>
+              <radialGradient id="g-ice" cx="50%" cy="46%" r="50%">
+                <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.28"/>
+                <stop offset="65%" stop-color="#3B82F6" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="#090A0D" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="120" cy="86" rx="96" ry="70" fill="url(#g-ice)"/>
+            <!-- Coordinate rings -->
+            <g fill="none" stroke="#93C5FD" stroke-opacity="0.24" stroke-width="0.75">
+              <circle cx="120" cy="85" r="58" stroke-dasharray="2 4"/>
+              <circle cx="120" cy="85" r="36"/>
+              <line x1="36" y1="85" x2="204" y2="85" stroke-opacity="0.16"/>
+              <line x1="120" y1="18" x2="120" y2="152" stroke-opacity="0.16"/>
+            </g>
+            <!-- Cool silver & ice-blue particle cluster -->
+            <g fill="#F3F4F6">
+              <circle cx="120" cy="64" r="1.4" opacity="0.9"/><circle cx="110" cy="70" r="1.1" opacity="0.75"/>
+              <circle cx="131" cy="71" r="1.2" opacity="0.8"/><circle cx="104" cy="82" r="1" opacity="0.65"/>
+              <circle cx="136" cy="84" r="1.1" opacity="0.7"/><circle cx="120" cy="85" r="1.6" opacity="0.95"/>
+              <circle cx="113" cy="95" r="1" opacity="0.65"/><circle cx="127" cy="96" r="1.1" opacity="0.65"/>
+              <circle cx="96" cy="112" r="1.1" opacity="0.55"/><circle cx="144" cy="112" r="1.1" opacity="0.55"/>
+            </g>
+            <g fill="#60A5FA">
+              <circle cx="72" cy="85" r="1.4" opacity="0.8"/><circle cx="168" cy="85" r="1.4" opacity="0.8"/>
+              <circle cx="120" cy="49" r="1.3" opacity="0.75"/><circle cx="120" cy="121" r="1.3" opacity="0.75"/>
+              <circle cx="88" cy="60" r="1.1" opacity="0.6"/><circle cx="152" cy="110" r="1.1" opacity="0.6"/>
+              <circle cx="150" cy="62" r="1.1" opacity="0.6"/><circle cx="90" cy="110" r="1.1" opacity="0.6"/>
+            </g>
+          </svg>
+        </div>
+        <div class="gate-art" id="gate-art-swiss" style="display:none;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-signal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4.5v2"/>
+          </svg>
+        </div>
+
+        <div class="gate-kicker">BY INVITATION ONLY</div>
+        <h1 class="gate-h1">仅限受邀访问</h1>
+        <p class="gate-desc">粘贴邀请人发送的专属链接进入预约日历。本站采用令牌按需下发，公开入口不含任何日程与个人数据。</p>
+
+        <form class="gate-cmd" onsubmit="event.preventDefault();">
+          <input type="text" placeholder="https://meet.example.com/#/i/..." value="https://meet.example.com/#/i/k8mN3pQ9..." />
+          <button type="submit">验证进入 ↵</button>
+        </form>
+      </div>
+
+      <footer class="gate-bottom">
+        <span class="gate-muted">16:20:08 · UTC+8 · ASIA/SHANGHAI</span>
+        <span class="gate-muted">连通性检测 ↗</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: 邀请预约页 ==================== -->
+  <section class="view-panel" id="view-invitation">
+    <div class="inv-wrap">
+      <!-- Compact Executive Header Card -->
+      <header class="card inv-topbar">
+        <div class="inv-host">
+          <div class="host-monogram">PT</div>
+          <div>
+            <h1>Patrick 的预约空间</h1>
+            <p>点选或拖选空闲时段发起预约，日程细节全保密 · 支持直接预约与开放局</p>
+          </div>
+        </div>
+        <div class="inv-meta-pills">
+          <span class="pill pill-ok">本周常驻 · 上海 / 周四香港</span>
+          <span class="meta-chip">有效至 2027-01-15</span>
+          <span class="meta-chip">UTC+8</span>
+        </div>
+      </header>
+
+      <div class="booking-split">
+        <section class="card cal-card">
+          <div class="cal-top">
+            <div class="cal-period">
+              <strong>2026年12月</strong>
+              <span>W53 · 12/28 – 01/03</span>
+            </div>
+            <div class="cal-tools">
+              <div class="nav-pills">
+                <button type="button" aria-label="上一周">‹</button>
+                <button type="button">今天</button>
+                <button type="button" aria-label="下一周">›</button>
+              </div>
+              <div class="seg" role="group" aria-label="空闲显示风格">
+                <button type="button" data-cal-style="green" aria-pressed="true">高亮可约</button>
+                <button type="button" data-cal-style="minimal" aria-pressed="false">Cron 留白</button>
+              </div>
+              <div class="seg" role="group" aria-label="视图">
+                <button type="button" aria-pressed="true">周</button>
+                <button type="button" aria-pressed="false">日</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-legend">
+            <span class="cal-legend-item"><i class="cal-key free"></i>可约（点选交互）</span>
+            <span class="cal-legend-item"><i class="cal-key busy"></i>已占用</span>
+            <span class="cal-legend-item"><i class="cal-key sel"></i>已选时段</span>
+            <span class="cal-legend-item"><i class="cal-key open"></i>开放局（点击详情）</span>
+            <span class="cal-legend-tz">Asia/Shanghai · 步长 30m</span>
+          </div>
+
+          <div class="cal-grid-wrap" id="cal-grid-container">
+            <div class="now-marker"></div>
+            <table class="cal-table" id="demo-calendar">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th class="is-today">周一<span class="cal-day-num">28</span></th>
+                  <th>周二<span class="cal-day-num">29</span></th>
+                  <th>周三<span class="cal-day-num">30</span></th>
+                  <th>周四<span class="cal-day-num">31</span></th>
+                  <th>周五<span class="cal-day-num">1</span></th>
+                </tr>
+                <tr class="city-row">
+                  <th>LOC</th>
+                  <td><span class="city-pill">上海</span></td>
+                  <td><span class="city-pill">上海</span></td>
+                  <td><span class="city-pill">上海</span></td>
+                  <td><span class="city-pill">香港</span></td>
+                  <td><span class="city-pill">香港</span></td>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>09:00</th>
+                  <td><div class="slot slot-past"></div></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-30 (周三) 09:00–10:00">09:00</button></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 09:00–10:00">09:00</button></td>
+                </tr>
+                <tr class="hour-end">
+                  <th></th>
+                  <td><div class="slot slot-past"></div></td>
+                  <td><div class="slot slot-busy"></div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-30 (周三) 09:30–10:30">09:30</button></td>
+                  <td><div class="slot slot-busy"></div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 09:30–10:30">09:30</button></td>
+                </tr>
+                <tr>
+                  <th>10:00</th>
+                  <td><div class="slot slot-past"></div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-29 (周二) 10:00–11:00">10:00</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-30 (周三) 10:00–11:00">10:00</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-31 (周四) 10:00–11:00">10:00</button></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                </tr>
+                <tr class="hour-end">
+                  <th></th>
+                  <td><div class="slot slot-past"></div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-29 (周二) 10:30–11:30">10:30</button></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-31 (周四) 10:30–11:30">10:30</button></td>
+                  <td><div class="slot slot-busy"></div></td>
+                </tr>
+                <tr>
+                  <th>11:00</th>
+                  <td><div class="slot slot-past"></div></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><div class="slot slot-busy"></div></td>
+                  <td><button type="button" class="slot slot-open" id="open-session-btn">☕ 中环咖啡 1v1 · 余1</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 11:00–12:00">11:00</button></td>
+                </tr>
+                <tr class="hour-end">
+                  <th></th>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><div class="slot slot-busy"></div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-30 (周三) 11:30–12:30">11:30</button></td>
+                  <td><button type="button" class="slot slot-open" onclick="document.getElementById('open-session-btn').click()">中环置地广场</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 11:30–12:30">11:30</button></td>
+                </tr>
+                <tr>
+                  <th>14:00</th>
+                  <td><button type="button" class="slot slot-free slot-selected" data-slot="2026-12-28 (周一) 14:00–15:00">14:00 ✓</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-29 (周二) 14:00–15:00">14:00</button></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-31 (周四) 14:00–15:00">14:00</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 14:00–15:00">14:00</button></td>
+                </tr>
+                <tr class="hour-end">
+                  <th></th>
+                  <td><button type="button" class="slot slot-free slot-selected" data-slot="2026-12-28 (周一) 14:00–15:00">60m</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-29 (周二) 14:30–15:30">14:30</button></td>
+                  <td><div class="slot slot-busy"></div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-31 (周四) 14:30–15:30">14:30</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 14:30–15:30">14:30</button></td>
+                </tr>
+                <tr>
+                  <th>15:00</th>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-28 (周一) 15:00–16:00">15:00</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-29 (周二) 15:00–16:00">15:00</button></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-30 (周三) 15:00–16:00">15:00</button></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 15:00–16:00">15:00</button></td>
+                </tr>
+                <tr class="hour-end">
+                  <th></th>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-28 (周一) 15:30–16:30">15:30</button></td>
+                  <td><div class="slot slot-busy">已占用</div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2026-12-30 (周三) 15:30–16:30">15:30</button></td>
+                  <td><div class="slot slot-busy"></div></td>
+                  <td><button type="button" class="slot slot-free" data-slot="2027-01-01 (周五) 15:30–16:30">15:30</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="card panel-card">
+          <div class="panel-head">
+            <h2>新建预约</h2>
+            <span class="pill pill-signal">即时确认</span>
+          </div>
+
+          <div class="seg" style="width:100%;display:grid;grid-template-columns:1fr 1fr;" role="group">
+            <button type="button" data-book-mode="direct" aria-pressed="true">直接预约</button>
+            <button type="button" data-book-mode="request" aria-pressed="false">邮件申请</button>
+          </div>
+
+          <div class="panel-choice">
+            <span class="panel-choice-label">SELECTED · ASIA/SHANGHAI</span>
+            <strong id="selected-slot-text">2026-12-28 (周一) 14:00–15:00</strong>
+          </div>
+
+          <form class="form-stack" onsubmit="event.preventDefault(); alert('演示：已确认预约并派发 .ics 日历邀请。');">
+            <div class="form-2col">
+              <label class="field-label">时长
+                <select class="select"><option>30 min</option><option selected>60 min</option><option>90 min</option></select>
+              </label>
+              <label class="field-label">形式
+                <select class="select"><option>线下见面</option><option>线上视频</option></select>
+              </label>
+            </div>
+            <label class="field-label">姓名<input class="input" placeholder="林致远" /></label>
+            <label class="field-label">邮箱（接收 .ics 日程）<input class="input" type="email" placeholder="name@fund.com" /></label>
+            <label class="field-label">备注（选填）<textarea class="textarea" placeholder="见面议题或备选时间"></textarea></label>
+            <button type="submit" class="btn btn-primary" style="width:100%;">确认预约 ↗</button>
+            <button type="button" class="btn btn-secondary" style="width:100%;">复制申请文字</button>
+          </form>
+        </aside>
+      </div>
+
+      <!-- Swiss Index Specification Profile Card -->
+      <section class="card spec-profile">
+        <div class="spec-profile-head">
+          <h2>受邀展示档案 · Profile Specification</h2>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-tertiary);">TOKEN-SCOPED</span>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key"><code>01</code> 个人介绍</div>
+          <div class="spec-val">长期聚焦一级市场成长期科技与硬科技投资，常驻上海与香港，关注具备全球化产品力与清晰商业壁垒的创始团队。</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key"><code>02</code> 关注方向</div>
+          <div class="spec-val">AI 基础设施与垂直行业应用、工业自动化与精密制造、跨境高端消费供应链及企业级效率软件。</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key"><code>03</code> 投资经历</div>
+          <div class="spec-val">主导及参与多个 A 轮至 Pre-IPO 阶段项目，深度陪伴团队完成战略梳理、关键高管搭建与后续融资。</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-key"><code>04</code> 联系方式</div>
+          <div class="spec-val">
+            <div class="contact-inline">
+              <button type="button" class="copy-chip" data-copy="patrick@private-desk.example">Email · patrick@private-desk.example <span class="kbd">复制</span></button>
+              <button type="button" class="copy-chip" data-copy="patrick_vc_sh">WeChat · patrick_vc_sh <span class="kbd">复制</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: 管理后台 ==================== -->
+  <section class="view-panel" id="view-admin">
+    <div class="admin-shell">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;">
+          <svg class="site-mark" style="color:var(--accent-signal)" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <g transform="rotate(38 20 20)">
+              <ellipse cx="14" cy="20" rx="9" ry="15"/><ellipse cx="20" cy="20" rx="9" ry="15"/><ellipse cx="26" cy="20" rx="9" ry="15"/>
+            </g>
+          </svg>
+          受邀预约 <span class="kbd">ADMIN</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="pill pill-ok">MacBook Pro</span>
+          <button type="button" class="btn btn-secondary" style="min-height:30px;padding:0 10px;font-size:12px;">退出登录</button>
+        </div>
+      </header>
+
+      <div class="admin-body">
+        <aside class="admin-sidebar">
+          <div class="admin-group">
+            <p class="admin-group-title">BOOKING</p>
+            <button type="button" class="admin-nav-btn" data-admin-tab="invites" aria-current="page">邀请链接 <span class="nav-count">6</span></button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="requests">预约申请 <span class="nav-count">2</span></button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="open">开放局 <span class="nav-count">3</span></button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="profile">个人展示</button>
+          </div>
+          <div class="admin-group">
+            <p class="admin-group-title">CALENDAR &amp; MAIL</p>
+            <button type="button" class="admin-nav-btn" data-admin-tab="rules">预约规则</button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="location">日历地点</button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="calendars">日历连接</button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="mail">邮箱设置</button>
+          </div>
+          <div class="admin-group">
+            <p class="admin-group-title">SECURITY</p>
+            <button type="button" class="admin-nav-btn" data-admin-tab="devices">登录设备</button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="passkeys">通行密钥</button>
+          </div>
+        </aside>
+
+        <section class="admin-main">
+          <div class="admin-main-head">
+            <div>
+              <h1 id="admin-heading">邀请链接</h1>
+              <p>精细控制每位受邀者的可见范围、隐私规则与有效期。零残余色值，原生支持深浅双模。</p>
+            </div>
+            <button type="button" class="btn btn-primary">+ 新建邀请</button>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">ACTIVE INVITES</span><span class="kpi-val">06</span><span class="kpi-sub">有效</span></div>
+            <div class="kpi-box"><span class="kpi-label">PENDING REVIEW</span><span class="kpi-val">02</span><span class="kpi-sub">待确认</span></div>
+            <div class="kpi-box"><span class="kpi-label">EXPIRING &lt; 7D</span><span class="kpi-val">01</span></div>
+            <div class="kpi-box"><span class="kpi-label">CONFIRMED THIS WK</span><span class="kpi-val">04</span><span class="kpi-sub">.ics 已发</span></div>
+          </div>
+
+          <div class="card list-card" id="admin-list-invites">
+            <div class="list-card-head">
+              <span>邀请链接列表</span>
+              <span style="font-family:var(--font-mono);font-size:11px;">SORT: RECENT</span>
+            </div>
+            <div class="list-row">
+              <div>
+                <div class="list-row-title"><strong>红杉 · 张总（1 月香港行）</strong><span class="pill pill-ok">有效</span></div>
+                <div class="list-row-meta">
+                  <span>模块：介绍 / 日历 / 行程 / 联系</span>
+                  <span>直接预约 · 开放局</span>
+                  <span>3 次访问 · 截止 2027-01-20</span>
+                </div>
+              </div>
+              <div class="list-row-actions">
+                <button type="button" class="btn btn-secondary">复制链接</button>
+                <button type="button" class="btn btn-ghost">预览</button>
+                <button type="button" class="btn btn-danger">撤销</button>
+              </div>
+            </div>
+            <div class="list-row">
+              <div>
+                <div class="list-row-title"><strong>具身智能创始人 · 周先生</strong><span class="pill pill-warn">2 天后过期</span></div>
+                <div class="list-row-meta">
+                  <span>模块：仅日历（隐藏占用）</span>
+                  <span>邮件申请</span>
+                  <span>1 次访问 · 截止 2026-12-28</span>
+                </div>
+              </div>
+              <div class="list-row-actions">
+                <button type="button" class="btn btn-secondary">延期</button>
+                <button type="button" class="btn btn-ghost">二维码</button>
+                <button type="button" class="btn btn-danger">撤销</button>
+              </div>
+            </div>
+            <div class="list-row">
+              <div>
+                <div class="list-row-title"><strong>旧链接 · 11 月路演专用</strong><span class="pill pill-muted">已撤销</span></div>
+                <div class="list-row-meta">
+                  <span>模块：日历 / 关注方向</span>
+                  <span>2026-11-30 已撤销</span>
+                </div>
+              </div>
+              <div class="list-row-actions">
+                <button type="button" class="btn btn-ghost">复制为新链接</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card list-card" id="admin-list-requests" style="display:none;">
+            <div class="list-card-head">
+              <span>待确认预约申请</span>
+              <span class="pill pill-warn">2 待处理</span>
+            </div>
+            <div class="list-row">
+              <div>
+                <div class="list-row-title"><strong>林致远 · 线性资本</strong><span class="pill pill-warn">待确认</span></div>
+                <div class="list-row-meta">
+                  <span style="font-family:var(--font-mono);color:var(--ink-primary);font-weight:500;">2026-12-29 14:00–15:00</span>
+                  <span>线下 · 上海</span>
+                  <span>Q1 联合尽调与行业交流</span>
+                </div>
+              </div>
+              <div class="list-row-actions">
+                <button type="button" class="btn btn-signal">确认</button>
+                <button type="button" class="btn btn-secondary">建议其他时间</button>
+                <button type="button" class="btn btn-danger">拒绝</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 5: 组件规范 ==================== -->
+  <section class="view-panel" id="view-kit">
+    <div class="kit-grid">
+      <div class="card kit-card">
+        <h3>按钮与操作权重</h3>
+        <div class="kit-row">
+          <button type="button" class="btn btn-primary">主按钮 Primary</button>
+          <button type="button" class="btn btn-signal">强调确认 Signal</button>
+          <button type="button" class="btn btn-secondary">次按钮 Secondary</button>
+          <button type="button" class="btn btn-ghost">Ghost</button>
+          <button type="button" class="btn btn-danger">危险撤销</button>
+        </div>
+        <h3 style="margin-top:20px;">状态徽标</h3>
+        <div class="kit-row">
+          <span class="pill pill-ok">有效 / 已确认</span>
+          <span class="pill pill-signal">即时直约</span>
+          <span class="pill pill-warn">即将过期 / 待审</span>
+          <span class="pill pill-err">异常 / 拒绝</span>
+          <span class="pill pill-muted">已归档</span>
+        </div>
+      </div>
+
+      <div class="card kit-card">
+        <h3>精密表单与分段控制</h3>
+        <div class="form-stack">
+          <div class="form-2col">
+            <label class="field-label">文本输入框<input class="input" value="MacBook Pro 14" /></label>
+            <label class="field-label">定制下拉 Select
+              <select class="select"><option>60 min · 线下</option><option>30 min · 线上</option></select>
+            </label>
+          </div>
+          <div class="seg" role="group">
+            <button type="button" aria-pressed="true">高亮可约</button>
+            <button type="button" aria-pressed="false">Cron 留白</button>
+            <button type="button" aria-pressed="false">深色 ◐</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card kit-card">
+        <h3>统一语义提示条</h3>
+        <div class="banner banner-info">信息：连接检测仅请求公开健康接口，不读取任何日历与邀请令牌。</div>
+        <div class="banner banner-ok">成功：iCloud 与 Outlook 忙闲通道已同步，直接预约已就绪。</div>
+        <div class="banner banner-warn">预览：当前为受邀者预览模式，不会写入真实预约记录。</div>
+        <div class="banner banner-err">冲突：该时段与既有日程重叠，请选择其他空闲时间。</div>
+      </div>
+
+      <div class="card kit-card">
+        <h3>精密 4 阶圆角体系（更锐利、偏瑞士工具感）</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;">
+          <div>
+            <div style="height:50px;border-radius:4px;border:1.5px solid var(--accent-signal);background:var(--accent-signal-soft);margin-bottom:8px;"></div>
+            <div style="font-family:var(--font-mono);font-size:12px;font-weight:600;">4px</div>
+            <div style="font-size:11px;color:var(--ink-tertiary);">日程块 / 徽标</div>
+          </div>
+          <div>
+            <div style="height:50px;border-radius:6px;border:1.5px solid var(--accent-signal);background:var(--accent-signal-soft);margin-bottom:8px;"></div>
+            <div style="font-family:var(--font-mono);font-size:12px;font-weight:600;">6px</div>
+            <div style="font-size:11px;color:var(--ink-tertiary);">按钮 / 输入框</div>
+          </div>
+          <div>
+            <div style="height:50px;border-radius:10px;border:1.5px solid var(--accent-signal);background:var(--accent-signal-soft);margin-bottom:8px;"></div>
+            <div style="font-family:var(--font-mono);font-size:12px;font-weight:600;">10px</div>
+            <div style="font-size:11px;color:var(--ink-tertiary);">卡片 / 弹窗</div>
+          </div>
+          <div>
+            <div style="height:50px;border-radius:999px;border:1.5px solid var(--accent-signal);background:var(--accent-signal-soft);margin-bottom:8px;"></div>
+            <div style="font-family:var(--font-mono);font-size:12px;font-weight:600;">999px</div>
+            <div style="font-size:11px;color:var(--ink-tertiary);">状态胶囊</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="sample-dialog" id="open-dialog">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+    <div>
+      <p class="eyebrow" style="margin-bottom:2px;">OPEN SESSION · 1V1</p>
+      <h2 style="font-size:17px;font-weight:600;margin:0;">☕ 中环咖啡 1v1</h2>
+    </div>
+    <button type="button" class="btn btn-ghost" style="min-height:28px;padding:0 8px;" onclick="this.closest('dialog').close()">✕</button>
+  </div>
+  <div style="padding:10px 12px;border-radius:var(--r-ctrl);background:var(--bg-subtle);font-size:12.5px;display:grid;gap:5px;margin-bottom:14px;">
+    <div><span style="color:var(--ink-tertiary);">时间：</span><span style="font-family:var(--font-mono);">2026-12-31 (周四) 11:00–12:00</span></div>
+    <div><span style="color:var(--ink-tertiary);">地点：</span>香港中环置地广场中庭咖啡座</div>
+    <div><span style="color:var(--ink-tertiary);">席位：</span>余 1 席 · 免确认即刻生效</div>
+  </div>
+  <form class="form-stack" onsubmit="event.preventDefault(); this.closest('dialog').close(); alert('演示：已报名成功并生成 .ics 日程文件。');">
+    <label class="field-label">姓名<input class="input" required placeholder="输入姓名" /></label>
+    <label class="field-label">邮箱（选填）<input class="input" type="email" placeholder="name@company.com" /></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">取消</button>
+      <button type="submit" class="btn btn-signal">确认报名 ↗</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+document.querySelectorAll('.showcase-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.showcase-nav button').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + btn.dataset.view));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+const themeBtn = document.getElementById('toggle-theme');
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  themeBtn.setAttribute('aria-pressed', String(next === 'dark'));
+  themeBtn.textContent = next === 'dark' ? '切换浅色 ☀' : '切换深色 ◐';
+});
+
+const mobileBtn = document.getElementById('toggle-mobile');
+const stage = document.getElementById('stage');
+mobileBtn.addEventListener('click', () => {
+  const on = stage.classList.toggle('mobile-preview');
+  mobileBtn.setAttribute('aria-pressed', String(on));
+  mobileBtn.textContent = on ? '恢复桌面宽度' : '手机宽度 390px';
+});
+
+document.querySelectorAll('[data-gate-style]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.gateStyle;
+    document.querySelectorAll('[data-gate-style]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    const shell = document.getElementById('gate-demo');
+    shell.classList.toggle('gate-matrix', mode === 'matrix');
+    shell.classList.toggle('gate-swiss', mode === 'swiss');
+    document.getElementById('gate-art-matrix').style.display = mode === 'matrix' ? 'grid' : 'none';
+    document.getElementById('gate-art-swiss').style.display = mode === 'swiss' ? 'grid' : 'none';
+  });
+});
+
+document.querySelectorAll('[data-cal-style]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-cal-style]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    document.getElementById('cal-grid-container').classList.toggle('cal-minimal', btn.dataset.calStyle === 'minimal');
+  });
+});
+
+document.querySelectorAll('#demo-calendar .slot-free').forEach(slot => {
+  slot.addEventListener('click', () => {
+    document.querySelectorAll('#demo-calendar .slot-free').forEach(s => {
+      s.classList.remove('slot-selected');
+      if (s.textContent.includes('✓')) s.textContent = s.textContent.replace(' ✓', '');
+      if (s.textContent === '60m') s.textContent = '14:30';
+    });
+    slot.classList.add('slot-selected');
+    if (!slot.textContent.includes('✓')) slot.textContent += ' ✓';
+    document.getElementById('selected-slot-text').textContent = slot.dataset.slot;
+  });
+});
+
+document.querySelectorAll('[data-book-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-book-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  });
+});
+
+document.getElementById('open-session-btn').addEventListener('click', () => {
+  document.getElementById('open-dialog').showModal();
+});
+
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    navigator.clipboard?.writeText(btn.dataset.copy).catch(() => {});
+    const kbd = btn.querySelector('.kbd');
+    if (kbd) { kbd.textContent = '已复制 ✓'; setTimeout(() => { kbd.textContent = '复制'; }, 1400); }
+  });
+});
+
+document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-admin-tab]').forEach(b => b.removeAttribute('aria-current'));
+    btn.setAttribute('aria-current', 'page');
+    const isReq = btn.dataset.adminTab === 'requests';
+    document.getElementById('admin-list-invites').style.display = isReq ? 'none' : 'block';
+    document.getElementById('admin-list-requests').style.display = isReq ? 'block' : 'none';
+    document.getElementById('admin-heading').textContent = btn.textContent.replace(/\d+$/, '').trim();
+  });
+});
+
+// Support deep-linking via ?view=gate|invitation|admin|kit&theme=dark
+const params = new URLSearchParams(location.search);
+if (params.get('theme') === 'dark') themeBtn.click();
+if (params.get('mobile') === '1') mobileBtn.click();
+const initView = params.get('view');
+if (initView) document.querySelector(`.showcase-nav button[data-view="${initView}"]`)?.click();
+</script>
+</body>
+</html>
