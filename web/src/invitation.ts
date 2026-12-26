@@ -2,7 +2,7 @@ import type { createGate } from './gate';
 import { isInviteToken } from './invite-link';
 import { registerLookTarget } from './booking-look';
 import { InvitationError, renderInvitationBooking } from './invitation-booking';
-import { escapeHtml as e, formatTime, moduleNames, siteMark } from './ui';
+import { copyText, escapeHtml as e, formatTime, moduleNames, siteMark } from './ui';
 
 interface Invitation {
   preview: boolean;
@@ -10,6 +10,29 @@ interface Invitation {
   permissions: { modules: string[]; modes: string[]; hideBusy?: boolean };
   profile: { displayName: string };
   content?: Record<string, string>;
+}
+
+const WELCOME_DWELL_MS = 2500;
+
+function monogramFor(name: string): string {
+  const clean = name.trim();
+  if (!clean) return siteMark;
+  const latin = clean.match(/[A-Za-z0-9]+/g);
+  if (latin && latin.join('').length === clean.replace(/\s+/g, '').length) {
+    const letters = latin.length >= 2 ? latin[0][0] + latin[1][0] : latin[0].slice(0, 2);
+    return `<span class="host-monogram-text" aria-hidden="true">${e(letters.toUpperCase())}</span>`;
+  }
+  return `<span class="host-monogram-text" aria-hidden="true">${e([...clean][0] ?? '')}</span>`;
+}
+
+function renderContactLines(raw: string): string {
+  const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (!lines.length) return '<p class="invitation-empty">该内容正在准备中。</p>';
+  return `<div class="invitation-contact-list">${lines.map((line, index) => `
+    <div class="invitation-contact-item">
+      <span class="invitation-contact-value">${e(line)}</span>
+      <button type="button" class="invitation-copy-chip" data-copy-index="${index}">复制</button>
+    </div>`).join('')}</div>`;
 }
 
 export function renderInvitation(root: HTMLElement, token: string, gate: ReturnType<typeof createGate>): () => void {
@@ -75,7 +98,7 @@ export function renderInvitation(root: HTMLElement, token: string, gate: ReturnT
           resolve();
         };
         controller.signal.addEventListener('abort', enter);
-        gate.show({ kind: 'welcome', description, booking: showBooking, enter });
+        gate.show({ kind: 'welcome', description, booking: showBooking, dwellMs: WELCOME_DWELL_MS, enter });
       });
       if (!alive) return;
       const expires = typeof invitation.expiresAt === 'number' ? invitation.expiresAt : Date.parse(invitation.expiresAt);
@@ -84,17 +107,57 @@ export function renderInvitation(root: HTMLElement, token: string, gate: ReturnT
       const shown = invitation.content && typeof invitation.content === 'object' ? invitation.content : {};
       const displayName = name ? `${e(name)} 的预约空间` : '你的专属邀请';
       const intro = allowRequest || allowDirect
-        ? '选一个合适的时间，填写预约信息。' + (allowOpen ? '也可以报名开放局。' : '')
-        : allowOpen ? '查看开放局，选一场合适的活动见面。' : showCalendar ? '查看本次邀请提供的预约时段。' : '';
+        ? '点选或拖选空闲时段发起预约' + (allowOpen ? '，也可直接报名开放局。' : '。')
+        : allowOpen ? '查看已开放的活动场次，选一场合适的时间见面。' : showCalendar ? '查看本次邀请提供的预约时段。' : '查看本次受邀专属展示档案。';
+      const contactLines = shown.contact ? shown.contact.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : [];
       gate.hide();
       root.innerHTML = `<main class="invitation-page">
-        <header class="invitation-header"><span class="wordmark">${siteMark}受邀预约</span><span class="invitation-expiry">有效至 ${e(formatTime(invitation.expiresAt))} · 本地时间</span></header>
-        ${invitation.preview ? '<aside class="invitation-preview" role="status">受邀者预览 · 临时有效一小时<br>当前预览不计入访问记录，不会创建预约或发送邮件。</aside>' : ''}
-        <section class="invitation-hero"><h1>${displayName}</h1>${intro ? `<p>${intro}</p>` : ''}</section>
+        <header class="invitation-header">
+          <span class="wordmark">${siteMark}受邀预约</span>
+          <span class="invitation-expiry">有效至 ${e(formatTime(invitation.expiresAt))} · 本地时间</span>
+        </header>
+        ${invitation.preview ? '<aside class="invitation-preview" role="status">受邀者预览 · 临时有效一小时 · 不计入访问记录，不会创建真实预约或发送邮件。</aside>' : ''}
+        <section class="invitation-card invitation-masthead">
+          <div class="invitation-host">
+            <div class="host-monogram">${monogramFor(name)}</div>
+            <div class="invitation-host-text">
+              <h1>${displayName}</h1>
+              ${intro ? `<p>${intro}</p>` : ''}
+            </div>
+          </div>
+          <div class="invitation-meta-chips">
+            <span class="invitation-meta-chip">日程细节保密 · 仅展示忙闲</span>
+            ${allowDirect ? '<span class="invitation-meta-chip is-signal">支持直接预约</span>' : ''}
+          </div>
+        </section>
         ${showBooking ? '<div id="invitation-booking"></div>' : ''}
-        ${modules.length ? `<div class="invitation-grid">${modules.map(name => `<section class="invitation-card"><h2>${e(moduleNames[name])}</h2>${shown[name] ? `<p class="invitation-text">${e(shown[name])}</p>` : '<p>该内容正在准备中。</p>'}</section>`).join('')}</div>` : ''}
+        ${modules.length ? `<section class="invitation-card invitation-dossier" aria-label="受邀展示档案">
+          <div class="invitation-dossier-head">
+            <h2>受邀展示档案</h2>
+            <span class="invitation-dossier-tag">TOKEN-SCOPED</span>
+          </div>
+          ${modules.map((mod, index) => `<div class="invitation-dossier-row">
+            <div class="invitation-dossier-key"><code>${String(index + 1).padStart(2, '0')}</code><span>${e(moduleNames[mod])}</span></div>
+            <div class="invitation-dossier-val">${mod === 'contact' && shown[mod]
+              ? renderContactLines(shown[mod])
+              : shown[mod] ? `<p class="invitation-text">${e(shown[mod])}</p>` : '<p class="invitation-empty">该内容正在准备中。</p>'}</div>
+          </div>`).join('')}
+        </section>` : ''}
         <footer class="invitation-footer">专属邀请仅供受邀者使用，请勿公开转发。</footer>
       </main>`;
+
+      root.querySelectorAll<HTMLButtonElement>('[data-copy-index]').forEach(button => {
+        button.addEventListener('click', () => {
+          const text = contactLines[Number(button.dataset.copyIndex)];
+          if (!text) return;
+          void copyText(text).then(ok => {
+            if (!alive || !button.isConnected) return;
+            button.textContent = ok ? '已复制 ✓' : '请手动复制';
+            window.setTimeout(() => { if (alive && button.isConnected) button.textContent = '复制'; }, 1500);
+          });
+        });
+      });
+
       disposeLook?.();
       disposeLook = registerLookTarget(root.querySelector<HTMLElement>('.invitation-page')!);
       if (showBooking) {

@@ -1,4 +1,5 @@
 import './admin.css';
+import { effectiveScheme, registerLookTarget, toggleScheme } from './booking-look';
 import { DEFAULT_RULES } from '../../shared/booking-rules';
 import type { BookingRules } from '../../shared/booking-rules';
 import { bindInviteRuleFields, inviteRuleFields, readRuleFields, renderBookingRules } from './admin-booking-rules';
@@ -149,6 +150,7 @@ export function renderAdmin(root: HTMLElement): () => void {
   let inviteExpiryTimer = 0;
   let refreshInviteBadges: ((invites?: Invite[]) => void) | null = null;
   let syncingInviteClock = false;
+  let disposeLook: (() => void) | undefined;
   const rootIsCurrent = (version: number) => alive && revision === version;
 
   function banner(message: string, error = false) {
@@ -169,8 +171,16 @@ export function renderAdmin(root: HTMLElement): () => void {
   }
   function shell(content: string, signedIn = false): number {
     stopInviteWatch();
+    disposeLook?.();
+    disposeLook = undefined;
     revision += 1;
-    root.innerHTML = `<main class="admin-page"><header class="admin-header"><a class="admin-wordmark" href="#/admin">${siteMark}受邀预约 <span class="stage">管理后台</span></a>${signedIn ? `<div class="admin-header-actions"><span class="admin-current-name">${e(me?.session.label || '当前设备')}</span><button class="text-button" type="button" id="admin-logout">退出登录</button></div>` : '<a class="text-button" href="#/">返回首页</a>'}</header>${content}<footer class="admin-footer">仅供管理员使用。邀请与个人资料由服务端验证访问权限。</footer></main>`;
+    root.innerHTML = `<main class="admin-page"><header class="admin-header"><a class="admin-wordmark" href="#/admin">${siteMark}受邀预约 <span class="stage">ADMIN</span></a><div class="admin-header-actions">${signedIn ? `<span class="admin-current-name">${e(me?.session.label || '当前设备')}</span>` : ''}<button type="button" class="scheme-toggle-btn" id="admin-scheme" aria-label="切换深色或浅色">◐</button>${signedIn ? '<button class="text-button" type="button" id="admin-logout">退出登录</button>' : '<a class="text-button" href="#/">返回首页</a>'}</div></header>${content}<footer class="admin-footer">仅供管理员使用。邀请与个人资料由服务端验证访问权限。</footer></main>`;
+    const page = root.querySelector<HTMLElement>('.admin-page')!;
+    disposeLook = registerLookTarget(page);
+    const schemeButton = root.querySelector<HTMLButtonElement>('#admin-scheme')!;
+    const syncScheme = () => schemeButton.setAttribute('aria-pressed', String(effectiveScheme() === 'dark'));
+    syncScheme();
+    schemeButton.addEventListener('click', () => { toggleScheme(); syncScheme(); });
     root.querySelector('#admin-logout')?.addEventListener('click', () => void action(async () => { await request('/admin/logout', {}); clearPrivate(); await initialize('已退出这台设备。'); }));
     return revision;
   }
@@ -248,7 +258,6 @@ export function renderAdmin(root: HTMLElement): () => void {
     const intro = usePassword ? '输入你在后台生成并保存的登录密码。' : '使用已绑定的通行密钥，由系统验证身份。';
     const passwordField = '<label class="admin-field">登录密码<input name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="64" required></label>';
     const switchLabel = usePassword ? '改用通行密钥' : '使用密码登录';
-    const passkeyHelp = '请用已绑定的通行密钥，通过指纹、面容或设备密码验证。';
     const version = shell(`
       <section class="admin-auth">
         <p class="eyebrow">PRIVATE DESK</p>
@@ -258,12 +267,11 @@ export function renderAdmin(root: HTMLElement): () => void {
         <section class="admin-card">
           <form id="login-form" method="post">
             ${usePassword ? passwordField : ''}
-            <label class="admin-field">这台设备的名称<input name="deviceName" maxlength="80" value="${e(device.deviceName)}" autocomplete="off" required></label>
-            <label class="admin-checkbox"><input type="checkbox" name="remember" ${device.remember ? 'checked' : ''}>记住这台设备，最长 6 个月</label>
+            <label class="admin-field">设备名称<input name="deviceName" maxlength="80" value="${e(device.deviceName)}" autocomplete="off" required></label>
+            <label class="admin-checkbox"><input type="checkbox" name="remember" ${device.remember ? 'checked' : ''}>记住这台设备（最长 6 个月）</label>
             <button class="primary" type="submit">${label} <span aria-hidden="true">↗</span></button>
             ${passwordEnabled ? `<button class="text-button admin-login-switch" type="button" id="login-method-switch">${switchLabel}</button>` : ''}
           </form>
-          <p class="admin-help">${usePassword ? '' : passkeyHelp}登录有效期内可直接返回，退出登录后需重新验证。</p>
         </section>
       </section>`);
     banner(message, Boolean(message && message !== '已退出这台设备。'));
@@ -506,34 +514,51 @@ export function renderAdmin(root: HTMLElement): () => void {
       passkeys: 'M14 13a5.8 5.8 0 1 0-3-3l-8 8v3h4v-3h3v-3h2l2-2Zm3-6h.1',
       password: 'M7 10V8a5 5 0 0 1 10 0v2M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3',
     };
-    const navigation = groups.map(([name, keys]) => `<section>
+    const existingWorkspace = root.querySelector<HTMLElement>('.admin-workspace');
+    let version: number;
+    if (existingWorkspace) {
+      stopInviteWatch();
+      revision += 1;
+      version = revision;
+      existingWorkspace.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button =>
+        button.setAttribute('aria-current', button.dataset.tab === tab ? 'page' : 'false'));
+      const jump = existingWorkspace.querySelector<HTMLSelectElement>('.admin-jump');
+      if (jump) jump.value = tab;
+      const heading = existingWorkspace.querySelector<HTMLElement>('#admin-heading');
+      if (heading) heading.textContent = title;
+      const sub = existingWorkspace.querySelector<HTMLElement>('#admin-sub');
+      if (sub) sub.textContent = description;
+      banner('');
+      const content = existingWorkspace.querySelector<HTMLElement>('#admin-content');
+      if (content) content.innerHTML = '<p class="admin-loading">正在读取…</p>';
+    } else {
+      const navigation = groups.map(([name, keys]) => `<section>
       <h2>${name}</h2>
       ${keys.map(key => `<button type="button" class="admin-tab" data-tab="${key}" aria-current="${tab === key ? 'page' : 'false'}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>${headings[key][0]}</button>`).join('')}
     </section>`).join('');
-    const options = groups.map(([name, keys]) => `<optgroup label="${name}">
+      const options = groups.map(([name, keys]) => `<optgroup label="${name}">
       ${keys.map(key => `<option value="${key}" ${key === tab ? 'selected' : ''}>${headings[key][0]}</option>`).join('')}
     </optgroup>`).join('');
-    const version = shell(`<div class="admin-workspace">
+      version = shell(`<div class="admin-workspace">
       <nav class="admin-tabs" aria-label="后台管理">${navigation}</nav>
       <select class="admin-jump" aria-label="切换管理页面">${options}</select>
       <div>
-        <section class="admin-intro"><h1>${title}</h1><p>${description}</p></section>
+        <section class="admin-intro"><h1 id="admin-heading">${title}</h1><p id="admin-sub">${description}</p></section>
         <div id="admin-message" class="admin-banner" role="status" aria-live="polite"></div>
         <div id="admin-content"><p class="admin-loading">正在读取…</p></div>
       </div>
     </div>`, true);
-    function navigate(key: string, focus: string) {
-      if (key === tab) return;
-      tab = key as typeof tab;
-      showDashboard();
-      root.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      const navigate = (key: string) => {
+        if (key === tab) return;
+        tab = key as typeof tab;
+        showDashboard();
+      };
+      root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button =>
+        button.addEventListener('click', () => navigate(button.dataset.tab!)));
+      root.querySelector<HTMLSelectElement>('.admin-jump')!.addEventListener('change', event =>
+        navigate((event.currentTarget as HTMLSelectElement).value));
     }
-    root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button =>
-      button.addEventListener('click', () => navigate(button.dataset.tab!, '[aria-current="page"]')));
-    const jump = root.querySelector<HTMLSelectElement>('.admin-jump')!;
-    jump.addEventListener('change', () => navigate(jump.value, '.admin-jump'));
     void action(async () => {
       if (tab === 'invites') {
         const data = await request<InviteList>('/admin/invites');
@@ -689,7 +714,12 @@ export function renderAdmin(root: HTMLElement): () => void {
     displayedInvites = new Map(invites.map(invite => [invite.id, invite]));
     const version = revision;
     const permissions = editing?.permissions ?? { modules: ['profile', 'calendar', 'contact'], modes: ['request', 'open'] };
-    content.innerHTML = `<div class="admin-grid"><section class="admin-card"><div class="admin-section-head"><h2>${editing ? '编辑邀请' : '创建专属链接'}</h2>${editing ? '<button class="text-button" id="cancel-edit" type="button">取消</button>' : ''}</div><form id="invite-form"><label class="admin-field">备注名称<input name="label" maxlength="80" value="${e(editing?.label ?? '')}" placeholder="例如：给一位朋友" required><span class="admin-help">仅你可见，不会显示给受邀者。</span></label><label class="admin-field">有效期至 · 当前设备时区<input name="expiresAt" type="datetime-local" value="${e(localDate(editing?.expiresAt ?? inviteNow() + 30 * 86_400_000))}" required></label>${permissionsForm(permissions)}${inviteRuleFields(inviteRules, editing?.bookingRules)}<div class="admin-actions"><button class="primary" type="submit">${editing ? '保存设置' : '创建链接'} <span aria-hidden="true">↗</span></button><button class="secondary" id="preview-draft" type="button">预览当前设置</button></div></form><p class="admin-inline-note">邀请链接仅在创建时提供，请复制保存。之后可复制为新链接。在「邮箱设置」开放预约申请后，勾选「申请时间」的邀请可接收申请。</p></section><section class="admin-card"><div class="admin-section-head"><h2>我的邀请</h2><span class="admin-count">${invites.length} 条</span></div><div id="new-link"></div><div class="admin-list" id="invite-list"></div></section></div>`;
+    content.innerHTML = `<div class="admin-kpi-strip" aria-label="邀请概况">
+      <div class="admin-kpi"><span class="admin-kpi-label">TOTAL INVITES</span><span class="admin-kpi-value" data-kpi-total>${invites.length}</span></div>
+      <div class="admin-kpi"><span class="admin-kpi-label">ACTIVE</span><span class="admin-kpi-value is-ok" data-kpi-active>0</span></div>
+      <div class="admin-kpi"><span class="admin-kpi-label">EXPIRING SOON</span><span class="admin-kpi-value is-warn" data-kpi-expiring>0</span></div>
+      <div class="admin-kpi"><span class="admin-kpi-label">INACTIVE / REVOKED</span><span class="admin-kpi-value" data-kpi-inactive>0</span></div>
+    </div><div class="admin-grid"><section class="admin-card"><div class="admin-section-head"><h2>${editing ? '编辑邀请' : '创建专属链接'}</h2>${editing ? '<button class="text-button" id="cancel-edit" type="button">取消</button>' : ''}</div><form id="invite-form"><label class="admin-field">备注名称<input name="label" maxlength="80" value="${e(editing?.label ?? '')}" placeholder="例如：给一位朋友" required><span class="admin-help">仅你可见，不会显示给受邀者。</span></label><label class="admin-field">有效期至 · 当前设备时区<input name="expiresAt" type="datetime-local" value="${e(localDate(editing?.expiresAt ?? inviteNow() + 30 * 86_400_000))}" required></label>${permissionsForm(permissions)}${inviteRuleFields(inviteRules, editing?.bookingRules)}<div class="admin-actions"><button class="primary" type="submit">${editing ? '保存设置' : '创建链接'} <span aria-hidden="true">↗</span></button><button class="secondary" id="preview-draft" type="button">预览当前设置</button></div></form><p class="admin-inline-note">邀请链接仅在创建时提供，请复制保存。之后可复制为新链接。在「邮箱设置」开放预约申请后，勾选「申请时间」的邀请可接收申请。</p></section><section class="admin-card"><div class="admin-section-head"><h2>我的邀请</h2><span class="admin-count">${invites.length} 条</span></div><div id="new-link"></div><div class="admin-list" id="invite-list"></div></section></div>`;
     content.querySelector('#cancel-edit')?.addEventListener('click', () => showInvites([...displayedInvites.values()]));
     const list = content.querySelector<HTMLElement>('#invite-list')!;
     const updateRows: ((now: number) => number | null)[] = [];
@@ -744,6 +774,23 @@ export function renderAdmin(root: HTMLElement): () => void {
       }
       const now = inviteNow();
       let nextAt = Infinity;
+      let activeCount = 0;
+      let expiringCount = 0;
+      let inactiveCount = 0;
+      for (const latest of displayedInvites.values()) {
+        const { state } = inviteStatus(epoch(latest.expiresAt), isRevoked(latest), now);
+        if (state === 'active') activeCount += 1;
+        else if (state === 'expiring') { activeCount += 1; expiringCount += 1; }
+        else inactiveCount += 1;
+      }
+      const setKpi = (sel: string, val: number) => {
+        const el = content.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = String(val).padStart(2, '0');
+      };
+      setKpi('[data-kpi-total]', displayedInvites.size);
+      setKpi('[data-kpi-active]', activeCount);
+      setKpi('[data-kpi-expiring]', expiringCount);
+      setKpi('[data-kpi-inactive]', inactiveCount);
       for (const update of updateRows) nextAt = Math.min(nextAt, update(now) ?? Infinity);
       if (fresh.dataset.inviteId && !canShareInvite(fresh.dataset.inviteId)) {
         fresh.replaceChildren();
@@ -1060,6 +1107,8 @@ export function renderAdmin(root: HTMLElement): () => void {
   void initialize();
   return () => {
     clearSettingsSecrets();
+    disposeLook?.();
+    disposeLook = undefined;
     alive = false; controller.abort(); clearPrivate(); setupToken = '';
     window.clearInterval(interval); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pageshow', visibility);
     window.removeEventListener('pagehide', clearSettingsSecrets);

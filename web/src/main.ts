@@ -1,4 +1,5 @@
 import './styles.css';
+import { effectiveScheme, registerLookTarget, toggleScheme } from './booking-look';
 import { createGate } from './gate';
 import { siteMark } from './ui';
 import { carriers, connections, exportRecords, loadRecords, probe, probeLabel, saveRecords } from './connectivity';
@@ -9,13 +10,16 @@ const gate = createGate(root);
 let disposeRoute: (() => void) | undefined;
 let routeVersion = 0;
 
-function renderCheck() {
+function renderCheck(): () => void {
   let records = loadRecords();
   root.innerHTML = `
     <main class="check-page">
       <header class="check-header">
         <a class="wordmark" href="#/">${siteMark}受邀预约</a>
-        <a class="text-button" href="#/">返回首页</a>
+        <div class="check-header-tools">
+          <button type="button" class="scheme-toggle-btn" id="check-scheme" aria-label="切换深色或浅色">◐</button>
+          <a class="text-button" href="#/">返回首页</a>
+        </div>
       </header>
       <section class="check-intro">
         <p class="eyebrow">CONNECTION CHECK</p>
@@ -125,7 +129,14 @@ function renderCheck() {
     message.textContent = saveRecords(records) ? '已清空当前浏览器的测试记录。' : '当前页面记录已清空，浏览器未允许更新存储。';
     updateRecords();
   });
+  const page = root.querySelector<HTMLElement>('.check-page')!;
+  const schemeButton = root.querySelector<HTMLButtonElement>('#check-scheme')!;
+  const disposeLook = registerLookTarget(page);
+  const syncScheme = () => schemeButton.setAttribute('aria-pressed', String(effectiveScheme() === 'dark'));
+  syncScheme();
+  schemeButton.addEventListener('click', () => { toggleScheme(); syncScheme(); });
   updateRecords();
+  return () => { disposeLook(); };
 }
 
 async function route() {
@@ -142,7 +153,7 @@ async function route() {
     }
     if (hash === '#/check') {
       gate.hide();
-      renderCheck();
+      disposeRoute = renderCheck();
     } else if (hash === '#/admin' || hash.startsWith('#/admin/')) {
       gate.hide();
       root.replaceChildren();

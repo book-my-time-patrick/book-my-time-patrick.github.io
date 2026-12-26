@@ -1,119 +1,208 @@
-:root:has(.gate) { background: #06060e; color-scheme: dark; }
+/* ==========================================================================
+   Minimalist Gallery Entrance Gate — Pure Black + White Sculptural Portrait
+   ========================================================================== */
+:root:has(.gate) { background: #050507; color-scheme: dark; }
+
 .gate {
-  --accent: #cec2ff;
-  --gutter: clamp(24px, 4vw, 80px);
+  --gate-ink: #f8f9fa;
+  --gate-muted: rgba(255, 255, 255, 0.52);
+  --gate-dim: rgba(255, 255, 255, 0.30);
+  --gate-line: rgba(255, 255, 255, 0.13);
+  --gate-line-strong: rgba(255, 255, 255, 0.38);
+  --gutter: clamp(24px, 4.5vw, 72px);
   min-height: 100svh;
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  color: #faf9ff;
+  color: var(--gate-ink);
   background:
-    radial-gradient(ellipse 30% 24% at 17% 36%, #42289730, transparent),
-    radial-gradient(ellipse 31% 24% at 86% 35%, #57389333, transparent),
-    radial-gradient(ellipse 32% 38% at 50% 36%, #34296154, transparent 95%),
-    radial-gradient(ellipse 74% 39% at 50% 45%, #1a153c5e, transparent),
-    #06060e;
+    radial-gradient(ellipse 36% 32% at 50% 37%, rgba(255, 255, 255, 0.055), transparent 72%),
+    #050507;
 }
+.gate.is-leaving { opacity: 0; pointer-events: none; }
+
 .gate-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
-.gate-header, .gate-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
-.gate-header { height: clamp(74px, 11svh, 120px); }
-.gate .wordmark { color: #fff; font-size: 17px; letter-spacing: .08em; gap: 11px; }
-.gate .site-mark { width: 37px; height: 37px; color: var(--accent); }
+
+.gate-header, .gate-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+}
+.gate-header { height: clamp(64px, 9svh, 92px); }
+.gate .wordmark { color: rgba(255, 255, 255, 0.78); font-size: 13.5px; font-weight: 500; letter-spacing: .12em; gap: 9px; }
+.gate .site-mark { width: 24px; height: 24px; color: rgba(255, 255, 255, 0.88); }
 .gate button { color: inherit; border: 0; background: none; }
-.gate svg:not(.site-mark) { width: 18px; height: 18px; flex: none; }
+.gate svg:not(.site-mark) { width: 16px; height: 16px; flex: none; }
+
+/* Whisper-quiet icon-only motion toggle */
 .gate .gate-motion {
-  border: 1px solid #d2d2ff30;
-  background: #cccaff09;
-  padding: 0 15px 0 12px;
-  border-radius: 24px;
-  color: #d1cfde;
-  font-size: 12px;
-  letter-spacing: .06em;
-  min-height: 38px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.40);
+  background: transparent;
 }
-.gate-motion:not([hidden]) { display: flex; gap: 6px; align-items: center; }
-.gate .gate-motion:hover { color: white; background: #cec1ff19; }
-.gate-center { margin: auto 0; padding: 0 20px clamp(10px, 4svh, 50px); text-align: center; }
-.gate-portrait { height: clamp(216px, min(46svh, 89vw), 610px); }
-.gate-entry { max-width: 560px; margin: 0 auto; }
-.gate-eyebrow {
-  display: flex; align-items: center; justify-content: center; gap: 9px;
-  color: var(--accent); font: 500 11px/1.6 -apple-system, BlinkMacSystemFont, sans-serif;
-  letter-spacing: .24em; white-space: nowrap;
-}
-.gate .gate-eyebrow svg { width: 15px; height: 15px; }
-.gate-eyebrow::before, .gate-eyebrow::after {
-  content: ''; width: 42px; height: 1px; margin-inline: 6px; background: linear-gradient(90deg, transparent, #b29dfb85);
-}
-.gate-eyebrow::after { transform: rotate(180deg); }
+.gate-motion:not([hidden]) { display: grid; place-items: center; }
+.gate .gate-motion:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+.gate .gate-motion svg { width: 14px; height: 14px; }
+
+.gate-center { margin: auto 0; padding: 0 20px clamp(16px, 4svh, 44px); text-align: center; }
+.gate-portrait { height: clamp(232px, min(48svh, 88vw), 560px); }
+.gate-entry { max-width: 440px; margin: 0 auto; }
+
 .gate h1 {
-  margin: clamp(14px, 2.1svh, 26px) 0 12px;
-  font-size: clamp(32px, min(5.7svh, 6vw), 60px); font-weight: 550; letter-spacing: .075em;
-  line-height: 1.25; text-indent: .075em; text-wrap: balance;
+  margin: clamp(10px, 1.8svh, 20px) 0 0;
+  font-size: clamp(24px, min(4.2svh, 4.4vw), 38px);
+  font-weight: 500;
+  letter-spacing: .14em;
+  line-height: 1.3;
+  text-indent: .14em;
+  text-wrap: balance;
+  color: #ffffff;
 }
-.gate-copy { color: #aaa8ba; font-size: 15px; letter-spacing: .045em; line-height: 1.7; margin: 0; overflow-wrap: anywhere; }
-.gate-action { position: relative; margin: clamp(22px, 3.8svh, 40px) auto 0; max-width: 408px; min-height: 62px; }
+.gate-copy {
+  color: var(--gate-muted);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: .05em;
+  line-height: 1.7;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.gate-copy:empty { display: none; }
+
+.gate-action {
+  position: relative;
+  margin: clamp(20px, 3svh, 30px) auto 0;
+  max-width: 364px;
+  min-height: 54px;
+}
+
+/* Ultra-clean minimalist hairline input bar */
 .gate-form {
-  display: flex; align-items: center; gap: 14px; padding: 7px 7px 7px 22px;
-  border-radius: 36px; border: 1px solid #c4b6ff52;
-  color: #bcb5dc; background: linear-gradient(110deg, #d2cdfb12, #b6a0ff0c), #0c0b16bf;
-  box-shadow: inset 0 1px 0 #ffffff0a, 0 6px 30px #0c0a1926;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--gate-line);
+  background: rgba(255, 255, 255, 0.03);
 }
-.gate .gate-form > svg { width: 20px; height: 20px; }
-.gate-form:focus-within { border-color: #c7baff; box-shadow: 0 0 0 4px #a593ff16, 0 0 40px #906bff26; }
+.gate-form:focus-within {
+  border-color: var(--gate-line-strong);
+  background: rgba(255, 255, 255, 0.05);
+}
 .gate-form input {
-  min-width: 0; width: 100%; padding: 0; height: 44px; font: inherit; font-size: 15px; letter-spacing: .04em;
-  color: white; background: transparent; outline: 0; border: 0; caret-color: var(--accent);
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  height: 36px;
+  font: 400 13px var(--font-mono);
+  color: #ffffff;
+  background: transparent;
+  outline: 0;
+  border: 0;
+  caret-color: #ffffff;
 }
-.gate-form input::placeholder { color: #aaa7bb; opacity: 1; }
-.gate-form input:not(:placeholder-shown) { -webkit-text-security: disc; }
-.gate-form button, .gate-action > button {
-  flex: none; display: inline-grid; place-items: center; background: linear-gradient(135deg, #eeeaff, #b4a4ff);
-  color: #141125; height: 46px; width: 46px; border-radius: 50%; box-shadow: 0 0 20px #aa88ff40;
+.gate-form input::placeholder { font-family: var(--font-sans); font-size: 13px; letter-spacing: .04em; color: rgba(255, 255, 255, 0.36); opacity: 1; }
+.gate-form input:focus-visible { outline: none; }
+
+.gate-form button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
-.gate .gate-form button svg { width: 23px; height: 23px; }
-.gate-action button:hover { filter: brightness(1.1); }
-.gate-action > button { width: auto; padding: 0 24px; border-radius: 26px; }
-#retry-invitation { margin-right: 20px; }
-#enter-invitation {
-  display: inline-flex; align-items: center; gap: 28px; height: 54px;
-  padding: 0 24px 0 30px; border-radius: 30px; font-size: 16px; font-weight: 550; letter-spacing: .06em;
-  box-shadow: inset 0 1px 0 #ffffffad, 0 0 38px #9773ff42;
+.gate-form:focus-within button, .gate-form button:hover {
+  background: #ffffff;
+  color: #050507;
 }
-#enter-invitation svg { width: 22px; height: 22px; }
-.gate-action > a, .gate-action > button { font-size: 14px; font-weight: 500; }
-.gate-action > a:hover { text-decoration: underline; }
-#gate-error { position: absolute; width: 100%; margin: 8px 0 0; color: #ffb7ca; font-size: 13px; }
-.gate-footer { height: clamp(78px, 10svh, 110px); color: #9998ad; font-size: 12px; letter-spacing: .06em; }
-.gate-footer a, .gate-footer div { display: flex; align-items: center; gap: 9px; min-height: 44px; }
-.gate-footer time, .gate-footer span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.gate-footer time { color: #c3c2d2; }
-.gate-footer a:hover { color: #fff; }
-.gate .gate-footer svg { width: 16px; height: 16px; }
-.gate .gate-footer a svg:last-child { width: 13px; height: 13px; margin-left: -3px; }
+
+.gate-action > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 22px 0 24px;
+  border-radius: var(--r-pill);
+  background: #f5f6f8;
+  color: #050507;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .05em;
+}
+.gate-action > button:hover { background: #ffffff; }
+#retry-invitation { margin-right: 16px; }
+
+#enter-invitation { position: relative; overflow: hidden; }
+.gate-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(5, 5, 7, 0.28);
+  transform-origin: left center;
+  animation: gate-dwell 2.5s linear forwards;
+}
+@keyframes gate-dwell {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.gate-auto-hint {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--gate-dim);
+}
+
+.gate-action > a { font-size: 13px; color: var(--gate-muted); }
+.gate-action > a:hover { color: #ffffff; text-decoration: underline; }
+#gate-error { position: absolute; width: 100%; margin: 10px 0 0; color: #fda4af; font-size: 12px; }
+
+/* Seamless borderless footer */
+.gate-footer {
+  height: clamp(56px, 8svh, 76px);
+  color: var(--gate-dim);
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.gate-footer-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em; opacity: 0.78; }
+.gate-footer a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: rgba(255, 255, 255, 0.36); letter-spacing: .06em; }
+.gate-footer a:hover { color: rgba(255, 255, 255, 0.86); }
+
 @media (max-width: 600px) {
-  .gate { --gutter: 21px; }
-  .gate .wordmark { font-size: 15px; gap: 8px; }
-  .gate .site-mark { width: 32px; height: 32px; }
-  .gate .gate-motion { padding-inline: 10px 13px; }
-  .gate h1 { font-size: clamp(28px, 8.5vw, 38px); }
-  .gate-eyebrow { font-size: 10px; }
-  .gate-copy { font-size: 14px; }
-  .gate-form { gap: 10px; padding-left: 18px; }
+  .gate { --gutter: 20px; }
+  .gate .wordmark { font-size: 13px; gap: 8px; }
+  .gate .site-mark { width: 22px; height: 22px; }
+  .gate h1 { font-size: clamp(22px, 7vw, 30px); }
+  .gate-copy { font-size: 13px; }
+  .gate-form { padding-left: 14px; }
   .gate-form input { font-size: 16px; }
-  .gate-footer { font-size: 11px; }
-  .gate-footer div, .gate-footer a { gap: 6px; }
 }
 @media (max-height: 680px) {
-  .gate-portrait { height: clamp(167px, 38svh, 253px); }
-  .gate-header, .gate-footer { height: 64px; }
-  .gate-center { padding-bottom: 14px; }
-  .gate h1 { margin: 11px 0 7px; }
-  .gate-action { margin-top: 18px; }
+  .gate-portrait { height: clamp(176px, 40svh, 260px); }
+  .gate-header, .gate-footer { height: 54px; }
+  .gate-center { padding-bottom: 12px; }
+  .gate-action { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-progress { animation: none; transform: scaleX(1); opacity: 0.35; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gate-form, .gate-motion, .gate-action button, .gate-footer a { transition: border-color .2s, background-color .2s, box-shadow .2s, filter .2s, color .2s; }
-  .gate-action button svg { transition: transform .2s; }
-  .gate-action button:hover svg { transform: translateX(3px); }
+  .gate { transition: opacity 220ms ease; }
+  .gate-form, .gate-form button, .gate-motion, .gate-action > button, .gate-footer a {
+    transition: border-color 180ms var(--ease), background-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .gate-action button svg { transition: transform 180ms var(--ease); }
+  .gate-action button:hover svg { transform: translateX(2px); }
 }

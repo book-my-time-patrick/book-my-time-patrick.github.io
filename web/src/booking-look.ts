@@ -1,4 +1,5 @@
-// Visual preferences for the invitation page: skin (compact / apple) and colour scheme.
+// Visual preferences shared across Invitation, Admin and Check views:
+// skin (compact / apple) and colour scheme (auto / light / dark).
 // Stored only in this browser. Storage may be unavailable, so every access is guarded.
 
 export type Skin = 'compact' | 'apple';
@@ -27,6 +28,11 @@ function load(): Look {
 let current: Look | undefined;
 const pages = new Set<HTMLElement>();
 
+export function setThemeColor(color: string) {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta && meta.content !== color) meta.content = color;
+}
+
 export function getLook(): Look {
   current ??= load();
   return { ...current };
@@ -38,8 +44,10 @@ export function effectiveScheme(scheme: Scheme = getLook().scheme): 'light' | 'd
 
 function paint(page: HTMLElement) {
   const look = getLook();
+  const scheme = effectiveScheme(look.scheme);
   page.dataset.skin = look.skin;
-  page.dataset.scheme = effectiveScheme(look.scheme);
+  page.dataset.scheme = scheme;
+  setThemeColor(scheme === 'dark' ? '#090A0D' : '#F8F9FB');
 }
 
 /** Change the look, remember it, and repaint every registered page. */
@@ -50,7 +58,14 @@ export function setLook(change: Partial<Look>) {
   pages.forEach(paint);
 }
 
-/** Start applying the look to an invitation page element. Returns a disposer. */
+/** Toggle between light and dark schemes and return the new effective scheme. */
+export function toggleScheme(): 'light' | 'dark' {
+  const next = effectiveScheme() === 'dark' ? 'light' : 'dark';
+  setLook({ scheme: next });
+  return next;
+}
+
+/** Start applying the look to a page container element. Returns a disposer. */
 export function registerLookTarget(page: HTMLElement): () => void {
   pages.add(page);
   paint(page);

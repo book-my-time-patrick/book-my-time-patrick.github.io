@@ -1,4 +1,5 @@
 import './admin.css';
+import { registerLookTarget } from './booking-look';
 import { minuteOf, ruleTimestamp } from '../../shared/booking-rules';
 import type { BookingRules } from '../../shared/booking-rules';
 import { ruleTimeFields } from './admin-booking-rules';
@@ -9,6 +10,7 @@ const actions: Record<Action, string> = { confirm: '确认预约', decline: '拒
 export function renderRequestReview(root: HTMLElement, token: string, action: Action) {
   const controller = new AbortController();
   const signal = controller.signal;
+  let disposeLook: (() => void) | undefined;
   async function request(body?: Record<string, unknown>) {
     if (!__API_BASE_URL__) throw new Error('NETWORK');
     const response = await fetch(`${__API_BASE_URL__}/request-action`, {
@@ -20,7 +22,9 @@ export function renderRequestReview(root: HTMLElement, token: string, action: Ac
     return data;
   }
   function page(title: string, content: string) {
+    disposeLook?.();
     root.innerHTML = `<main class="admin-page"><section class="admin-auth"><p class="eyebrow">APPOINTMENT REQUEST</p><h1>${e(title)}</h1><section class="admin-card">${content}</section></section></main>`;
+    disposeLook = registerLookTarget(root.querySelector<HTMLElement>('.admin-page')!);
   }
   function errorPage(error: unknown) {
     if (signal.aborted) return;
@@ -78,5 +82,5 @@ export function renderRequestReview(root: HTMLElement, token: string, action: Ac
     } catch (error) { errorPage(error); }
   }
   void load();
-  return () => { controller.abort(); root.replaceChildren(); };
+  return () => { disposeLook?.(); controller.abort(); root.replaceChildren(); };
 }

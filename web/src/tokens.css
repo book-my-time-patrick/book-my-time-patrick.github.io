@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Design Tokens — Plan B: Swiss Precision Executive (Light & Dark)
+   Single source of truth for Gate, Invitation, Booking, Admin, Check & Review
+   ========================================================================== */
+:root {
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 4-Step Radius System */
+  --r-slot: 4px;
+  --r-ctrl: 6px;
+  --r-card: 10px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Light Surface & Canvas (Swiss Alabaster) */
+  --bg-canvas: #f8f9fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f3f6;
+  --bg-recess: #f9fafc;
+
+  /* Light Ink */
+  --ink-primary: #0f1115;
+  --ink-secondary: #525866;
+  --ink-tertiary: #6f7685;
+
+  /* Light Borders */
+  --border-subtle: #ebeef3;
+  --border-default: #dce0e8;
+  --border-strong: #c2c8d4;
+
+  /* Light Actions (Graphite Primary + Royal Cobalt Signal) */
+  --accent-primary: #111318;
+  --accent-primary-hover: #262a34;
+  --accent-on-primary: #ffffff;
+  --accent-signal: #1d4ed8;
+  --accent-signal-fill: #1d4ed8;
+  --accent-signal-hover: #1e40af;
+  --accent-signal-soft: #eff4ff;
+  --accent-signal-line: #c7d9fe;
+
+  /* Light Status Semantics */
+  --status-ok-bg: #ecfdf5;
+  --status-ok-ink: #065f46;
+  --status-ok-dot: #10b981;
+  --status-ok-line: #a7f3d0;
+  --status-warn-bg: #fffbeb;
+  --status-warn-ink: #92400e;
+  --status-warn-dot: #d97706;
+  --status-warn-line: #fde68a;
+  --status-err-bg: #fef2f2;
+  --status-err-ink: #991b1b;
+  --status-err-dot: #e11d48;
+  --status-err-line: #fecdd3;
+  --status-info-bg: #eff4ff;
+  --status-info-ink: #1e40af;
+  --status-info-line: #c7d9fe;
+
+  /* Light Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 17, 21, 0.04);
+  --shadow-float: 0 12px 32px rgba(15, 17, 21, 0.09), 0 1px 2px rgba(15, 17, 21, 0.05);
+  --backdrop: rgba(9, 10, 13, 0.52);
+
+  /* Shared semantic aliases */
+  --accent: var(--accent-signal);
+  --muted: var(--ink-secondary);
+  --line: var(--border-default);
+  --shadow: var(--shadow-card);
+
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background: var(--bg-canvas);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+/* Dark Mode (Linear Obsidian Graphite) — works on Invitation, Admin, Check & Review */
+[data-scheme='dark'] {
+  --bg-canvas: #090a0d;
+  --bg-surface: #111318;
+  --bg-subtle: #181b22;
+  --bg-recess: #0d0f14;
+
+  --ink-primary: #f3f4f6;
+  --ink-secondary: #98a0ae;
+  --ink-tertiary: #737b8b;
+
+  --border-subtle: #1c1f27;
+  --border-default: #272b36;
+  --border-strong: #3a4050;
+
+  --accent-primary: #f3f4f6;
+  --accent-primary-hover: #ffffff;
+  --accent-on-primary: #090a0d;
+  --accent-signal: #60a5fa;
+  --accent-signal-fill: #2563eb;
+  --accent-signal-hover: #3b82f6;
+  --accent-signal-soft: #13203a;
+  --accent-signal-line: #1e3a6e;
+
+  --status-ok-bg: #0d261f;
+  --status-ok-ink: #86efac;
+  --status-ok-dot: #10b981;
+  --status-ok-line: #164e3d;
+  --status-warn-bg: #291e0b;
+  --status-warn-ink: #fcd34d;
+  --status-warn-dot: #f59e0b;
+  --status-warn-line: #543b12;
+  --status-err-bg: #2d1218;
+  --status-err-ink: #fda4af;
+  --status-err-dot: #fb7185;
+  --status-err-line: #5c1f2b;
+  --status-info-bg: #13203a;
+  --status-info-ink: #93c5fd;
+  --status-info-line: #1e3a6e;
+
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 4px 16px rgba(0, 0, 0, 0.34);
+  --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 20px 50px rgba(0, 0, 0, 0.62);
+  --backdrop: rgba(4, 5, 8, 0.72);
+
+  --accent: var(--accent-signal);
+  --muted: var(--ink-secondary);
+  --line: var(--border-default);
+  --shadow: var(--shadow-card);
+
+  color: var(--ink-primary);
+  color-scheme: dark;
+}
+
+:root:has([data-scheme='dark']) {
+  background: #090a0d;
+  color: #f3f4f6;
+  color-scheme: dark;
+}

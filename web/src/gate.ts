@@ -1,26 +1,27 @@
 import './gate.css';
+import { setThemeColor } from './booking-look';
 import { inviteFragment } from './invite-link';
 import { siteMark } from './ui';
 import type { AgentState, ParticleAgent } from './particle-agent';
 
 type View = 'home' | 'verifying' | 'unavailable'
   | { kind: 'offline'; description: string; retry: () => void }
-  | { kind: 'welcome'; description: string; booking: boolean; enter: () => void };
+  | { kind: 'welcome'; description: string; booking: boolean; dwellMs?: number; enter: () => void };
+
 const titles = {
   home: '仅限受邀访问', verifying: '正在确认邀请…', welcome: '欢迎来访', unavailable: '链接暂时无法使用', offline: '暂时无法连接',
 };
 const descriptions = {
-  home: '请使用邀请人发送的专属链接进入', verifying: '正在连接预约服务', unavailable: '请向邀请人获取可用的邀请链接。',
+  home: '', verifying: '正在连接预约服务', unavailable: '请向邀请人获取可用的邀请链接。',
 };
 
+const DEFAULT_DWELL_MS = 2500;
+const LEAVE_FADE_MS = 220;
+
 const icon = (paths: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-const arrow = icon('<path d="M4 12h16m-7-7 7 7-7 7"/>');
-const link = icon('<path d="M10.5 13.5a4.6 4.6 0 0 0 6.5 0l3-3a4.6 4.6 0 0 0-6.5-6.5l-1.7 1.7M13.5 10.5a4.6 4.6 0 0 0-6.5 0l-3 3a4.6 4.6 0 0 0 6.5 6.5l1.7-1.7"/>');
-const lock = icon('<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>');
-const network = icon('<path d="M2 8a16 16 0 0 1 20 0M5.5 12a10.5 10.5 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".6"/>');
-const clock = icon('<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/>');
-const pause = icon('<path stroke-width="3" d="M8.5 5.5v13m7-13v13"/>');
-const play = icon('<path fill="currentColor" d="M7 5v14l11-7z"/>');
+const arrow = icon('<path d="M5 12h14m-6-6 6 6-6 6"/>');
+const pause = icon('<path stroke-width="2.4" d="M9 6v12m6-12v12"/>');
+const play = icon('<path fill="currentColor" stroke="none" d="M8 5.5v13l10.5-6.5z"/>');
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 let motionOverride: boolean | undefined;
@@ -51,7 +52,6 @@ function mount(root: HTMLElement) {
       <div class="gate-center">
         <div class="gate-portrait" aria-hidden="true"></div>
         <section class="gate-entry" aria-labelledby="gate-title">
-          <div class="gate-eyebrow" aria-hidden="true">${lock} BY INVITATION ONLY</div>
           <div role="status" aria-atomic="true">
             <h1 id="gate-title"></h1>
             <p class="gate-copy"></p>
@@ -60,8 +60,8 @@ function mount(root: HTMLElement) {
         </section>
       </div>
       <footer class="gate-footer">
-        <div>${clock}<time></time><span></span></div>
-        <a href="#/check">${network}连接检测${icon('<path d="M5 19 19 5M5 5h14v14"/>')}</a>
+        <span class="gate-footer-label">BY INVITATION ONLY</span>
+        <a href="#/check">连接检测 ↗</a>
       </footer>
     </main>`;
   const gate = root.querySelector<HTMLElement>('.gate')!;
@@ -69,21 +69,20 @@ function mount(root: HTMLElement) {
   const portrait = gate.querySelector<HTMLElement>('.gate-portrait')!;
   const toggle = gate.querySelector<HTMLButtonElement>('.gate-motion')!;
   const actions = gate.querySelector<HTMLElement>('.gate-action')!;
-  const time = gate.querySelector('time')!;
-  const formatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
-  function updateClock() {
-    const date = new Date();
-    time.textContent = formatter.format(date);
-    const offset = -date.getTimezoneOffset();
-    const minutes = Math.abs(offset % 60);
-    time.nextElementSibling!.textContent = `UTC${offset >= 0 ? '+' : '-'}${Math.floor(Math.abs(offset) / 60)}${minutes ? ':' + String(minutes).padStart(2, '0') : ''}`;
-  }
-  updateClock();
-  const timer = window.setInterval(updateClock, 1000);
 
   let paused = motionOverride ?? reduced.matches;
   let agent: ParticleAgent | undefined;
   let state: AgentState = 'idle';
+  let autoEnterTimer = 0;
+  let leaveTimer = 0;
+
+  function clearWelcomeTimers() {
+    window.clearTimeout(autoEnterTimer);
+    window.clearTimeout(leaveTimer);
+    autoEnterTimer = 0;
+    leaveTimer = 0;
+    gate.classList.remove('is-leaving');
+  }
   function pose(next: AgentState) {
     state = next;
     agent?.setState(next);
@@ -91,7 +90,10 @@ function mount(root: HTMLElement) {
   function setMotion(stop: boolean) {
     paused = stop;
     agent?.setPaused(paused);
-    toggle.innerHTML = paused ? `${play}开启动效` : `${pause}暂停动效`;
+    const label = paused ? '开启动效' : '暂停动效';
+    toggle.innerHTML = paused ? play : pause;
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
   }
   toggle.onclick = () => {
     motionOverride = !paused;
@@ -119,7 +121,6 @@ function mount(root: HTMLElement) {
 
   function linkForm(invalid: boolean) {
     actions.innerHTML = `<form class="gate-form" autocomplete="off" novalidate>
-      ${link}
       <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1024"
         placeholder="${invalid ? '粘贴新的邀请链接' : '粘贴邀请链接'}" aria-label="邀请链接" aria-describedby="gate-error">
       <button type="submit" aria-label="验证邀请链接" title="验证邀请链接">${arrow}</button>
@@ -152,6 +153,8 @@ function mount(root: HTMLElement) {
 
   return {
     update(view: View) {
+      clearWelcomeTimers();
+      setThemeColor('#050507');
       const kind = typeof view === 'string' ? view : view.kind;
       gate.querySelector('h1')!.textContent = titles[kind];
       gate.querySelector('.gate-copy')!.textContent = typeof view === 'string' ? descriptions[view] : view.description;
@@ -162,14 +165,33 @@ function mount(root: HTMLElement) {
         actions.innerHTML = '<button type="button" id="retry-invitation">重新连接</button> <a href="#/">返回首页</a>';
         actions.querySelector('button')!.onclick = view.retry;
       } else {
-        actions.innerHTML = `<button type="button" id="enter-invitation">${view.booking ? '进入预约空间' : '查看邀请内容'} ${arrow}</button>`;
-        const enter = actions.querySelector('button')!;
-        enter.onclick = view.enter;
-        enter.onpointerenter = () => agent?.ripple();
+        agent?.ripple();
+        const dwellMs = view.dwellMs ?? DEFAULT_DWELL_MS;
+        const label = view.booking ? '进入预约空间' : '查看邀请内容';
+        actions.innerHTML = `<button type="button" id="enter-invitation">${label} ${arrow}<span class="gate-progress" aria-hidden="true"></span></button><p class="gate-auto-hint">${(dwellMs / 1000).toFixed(1)}s 后自动进入</p>`;
+        const enterButton = actions.querySelector<HTMLButtonElement>('#enter-invitation')!;
+        let entered = false;
+        const triggerEnter = () => {
+          if (entered) return;
+          entered = true;
+          clearWelcomeTimers();
+          if (reduced.matches) {
+            view.enter();
+            return;
+          }
+          gate.classList.add('is-leaving');
+          leaveTimer = window.setTimeout(() => {
+            leaveTimer = 0;
+            view.enter();
+          }, LEAVE_FADE_MS);
+        };
+        enterButton.onclick = triggerEnter;
+        enterButton.onpointerenter = () => agent?.ripple();
+        autoEnterTimer = window.setTimeout(triggerEnter, dwellMs);
       }
     },
     destroy() {
-      clearInterval(timer);
+      clearWelcomeTimers();
       reduced.removeEventListener('change', onPreference);
       agent?.destroy();
       gate.remove();

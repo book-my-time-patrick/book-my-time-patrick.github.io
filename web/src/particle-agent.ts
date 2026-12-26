@@ -114,19 +114,18 @@ vec3 turn(vec3 v, vec2 a) {
 void main() {
   float t = time * 0.35;
   if (position.z < -1.0) {
-    // Distant specks, distributed across the viewport.
-    float spark = pow(seed.z, 8.0);
+    // Sparse, quiet ambient specks kept above the lower entry text area.
+    float spark = pow(seed.z, 10.0);
     vec2 pos = seed.xy * 2.0 - 1.0;
-    pos.y += 0.022 * sin(t + seed.z * 40.0);
+    pos.y += 0.015 * sin(t + seed.z * 40.0);
     gl_Position = vec4(pos, 0.0, 1.0);
-    gl_PointSize = dpr * (0.85 + 1.4 * spark);
-    tint = vec4(0.8, 0.75, 1.0, (0.09 + 0.6*spark) * (0.72 + 0.28*sin(time + seed.x*87.0))
-      * smoothstep(-0.78, -0.05, pos.y));
+    gl_PointSize = dpr * (0.75 + 1.0 * spark);
+    tint = vec4(0.96, 0.97, 0.99, (0.04 + 0.24*spark) * (0.78 + 0.22*sin(time + seed.x*87.0))
+      * smoothstep(-0.25, 0.35, pos.y));
     return;
   }
   if (position.z == -1.0) {
-    // Thin ribbons of dust passing behind the shoulders. Each strand has
-    // its own phase, and a few grains drift up out of the wave.
+    // Whisper-light monochrome ribbons framing the shoulders without clutter.
     float x = seed.x * 2.0 - 1.0;
     float side = sign(x);
     float u = abs(x);
@@ -134,18 +133,18 @@ void main() {
     float phase = strand * 3.14159;
     float dust = fract(seed.y * 64.0) - 0.5;
     float mist = pow(abs(dust)*2.0, 4.0);
-    float sweep = 7.5*u - 4.0 + 0.26*sin(t + side) - 0.32*side;
-    float y = -0.10 + 0.29*sin(sweep) + side*0.045
-      + 0.23*sin(8.6*u + phase + 0.5*cos(t + side))
-      + 0.19*strand*sin(10.0*u + phase*0.73 + t + side);
-    y += dust * (0.011 + 0.92 * mist) + 0.019 * sin(17.0*x + phase*4.0 + t);
-    float shimmer = 0.79 + 0.21 * sin(19.0*u + phase - time);
-    float bright = (0.32 + 0.62*pow(seed.z, 5.0)) * (1.0 - 0.85*mist) * shimmer;
+    float sweep = 7.5*u - 4.0 + 0.24*sin(t + side) - 0.32*side;
+    float y = -0.10 + 0.25*sin(sweep) + side*0.04
+      + 0.19*sin(8.6*u + phase + 0.5*cos(t + side))
+      + 0.15*strand*sin(10.0*u + phase*0.73 + t + side);
+    y += dust * (0.009 + 0.72 * mist) + 0.015 * sin(17.0*x + phase*4.0 + t);
+    float shimmer = 0.82 + 0.18 * sin(19.0*u + phase - time);
+    float bright = (0.28 + 0.56*pow(seed.z, 5.0)) * (1.0 - 0.88*mist) * shimmer;
     float space = u / scale.x;
-    bright *= (0.60 + 0.4*strand) * smoothstep(0.42, 1.18, space) * smoothstep(0.06,0.34,u);
+    bright *= (0.55 + 0.45*strand) * smoothstep(0.45, 1.15, space) * smoothstep(0.08, 0.34, u) * smoothstep(1.05, 0.55, u);
     gl_Position = vec4(x, center.y + y * scale.y, 0.0, 1.0);
-    gl_PointSize = dpr * (1.24 + 0.89*seed.z*seed.z + mist*0.55);
-    tint = vec4(mix(vec3(0.27,0.22,0.99), vec3(0.78,0.57,1.0), strand), bright);
+    gl_PointSize = dpr * (1.0 + 0.65*seed.z*seed.z + mist*0.4);
+    tint = vec4(mix(vec3(0.55,0.57,0.60), vec3(0.95,0.96,0.98), strand), bright * 0.28);
     return;
   }
 
@@ -164,12 +163,12 @@ void main() {
   float ripple = exp(-reach*reach*64.0 - age*2.2);
   float glow = think*mix(climb*0.6, streak, head) + listen*head*0.21 + 0.83*ripple;
   vec3 drift = sin(time*(0.48 + seed) + seed.yzx*6.283);
-  float flight = 1.0 - smoothstep(0.0, 0.43 + 0.69*seed.z, time);
-  float dust = pow(seed.x, 16.0);
-  p += normal * (0.045*glow + dust*(0.04 + 0.22*seed.y));
-  p += drift * (0.006 + 0.057*dust);
+  float flight = 1.0 - smoothstep(0.0, 0.25 + 0.38*seed.z, time);
+  float dust = pow(seed.x, 18.0);
+  p += normal * (0.04*glow + dust*(0.025 + 0.11*seed.y));
+  p += drift * (0.004 + 0.035*dust);
   p = turn(turn(p, pose*head), body);
-  p += (seed - 0.5) * 3.8 * flight;
+  p += (seed - 0.5) * 0.72 * flight;
   float persp = 5.0/(5.0 - p.z);
   vec2 screen = p.xy*persp;
   vec2 delta = screen - pointer.xy;
@@ -178,18 +177,18 @@ void main() {
   gl_Position = vec4(center + screen*scale, 0.0, 1.0);
 
   float facing = dot(n,normalize(vec3(-p.xy, 5.0 - p.z)));
-  float rim = pow(max(0.0, 1.0 - abs(facing)), 2.4);
-  float key = max(dot(n,normalize(vec3(-0.62, 0.78, 0.44))),0.0);
-  float bounce = max(dot(n,normalize(vec3(0.12,-0.9,0.46))),0.0);
-  float light = 0.08 + 0.57*key*key + 1.3*rim + 0.75*pow(bounce,3.0);
-  light += glow + push*0.58;
-  light *= mix(0.09, 1.0, smoothstep(-0.2, 0.12, facing));
-  light *= smoothstep(-0.98, -0.31, position.y);
-  light *= (0.87 + 0.13*drift.x) * (1.0 - dust*0.65) * (1.0 - flight*0.67);
-  vec3 color = mix(vec3(0.50,0.42,1.0),vec3(0.79,0.69,1.0), 0.5 - 0.5*n.x);
-  color = mix(color, vec3(0.98,0.98,1.0), min(1.0,key*0.83 + rim*0.5 + seed.z*0.2 + glow));
-  color = mix(color, vec3(1.0,0.54,0.73), error*0.63);
-  gl_PointSize = max(1.0,dpr*size*(0.84 + 0.49*light)*persp*(0.74 + seed.y*0.54));
+  float rim = pow(max(0.0, 1.0 - abs(facing)), 2.2);
+  float key = max(dot(n,normalize(vec3(-0.58, 0.78, 0.48))),0.0);
+  float bounce = max(dot(n,normalize(vec3(0.12,-0.88,0.46))),0.0);
+  float light = 0.11 + 0.72*key*key + 1.55*rim + 0.65*pow(bounce,3.0);
+  light += glow + push*0.55;
+  light *= mix(0.08, 1.0, smoothstep(-0.18, 0.12, facing));
+  light *= smoothstep(-0.96, -0.32, position.y);
+  light *= (0.89 + 0.11*drift.x) * (1.0 - dust*0.62) * (1.0 - flight*0.55);
+  vec3 color = mix(vec3(0.62,0.64,0.68), vec3(0.97,0.98,1.0), 0.5 - 0.5*n.x);
+  color = mix(color, vec3(1.0,1.0,1.0), min(1.0, key*0.9 + rim*0.65 + seed.z*0.16 + glow));
+  color = mix(color, vec3(0.96,0.44,0.49), error*0.55);
+  gl_PointSize = max(1.0,dpr*size*(0.86 + 0.48*light)*persp*(0.76 + seed.y*0.48));
   tint = vec4(color, min(1.0,light*density));
 }
 `;
@@ -227,8 +226,8 @@ function createRenderer(canvas: HTMLCanvasElement, bust: Float32Array) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const stars = 1300;
-  const waves = canvas.clientWidth < 640 ? 18000 : 64000;
+  const stars = 160;
+  const waves = canvas.clientWidth < 640 ? 12000 : 30000;
   const count = stars + waves + bust.length / 6;
   const data = new Float32Array(count * 6);
   const seeds = new Float32Array(count * 3);
@@ -291,8 +290,8 @@ function still(canvas: HTMLCanvasElement, bust: Float32Array, frame: Frame) {
     const x = random() * 2 - 1, u = Math.abs(x), strand = random() * Math.PI;
     const y = -0.1 + 0.29 * Math.sin(7.5*u - 4 - 0.32*Math.sign(x)) + 0.23 * Math.sin(8.6*u + strand)
       + 0.12*Math.sin(10*u+strand*0.73) + (random() - 0.5) ** 3 * 2;
-    ctx.fillStyle = '#9c85ff';
-    ctx.globalAlpha = (0.12 + random() * 0.54) * smooth(0.42, 1.18, u * cx / unit);
+    ctx.fillStyle = '#a4aab6';
+    ctx.globalAlpha = (0.08 + random() * 0.34) * smooth(0.42, 1.18, u * cx / unit);
     ctx.fillRect(x * cx, -y * unit, 1.1, 1.1);
   }
   const size = Math.max(0.8, unit * 0.005);
@@ -301,7 +300,7 @@ function still(canvas: HTMLCanvasElement, bust: Float32Array, frame: Frame) {
     const scale = unit * 5 / (5 - z);
     const face = nz - (nx*x + ny*y) / (5 - z);
     const light = 0.1 + (1 - Math.abs(face)) ** 2 + 0.58 * Math.max(0, -nx*0.62 + ny*0.78 + nz*0.44) ** 2;
-    ctx.fillStyle = nx < 0 ? '#e1daff' : '#ac9bff';
+    ctx.fillStyle = nx < 0 ? '#f4f5f7' : '#b2b7c2';
     ctx.globalAlpha = Math.min(1, light) * smooth(-0.18, 0.11, face) * smooth(-0.98, -0.3, y);
     ctx.fillRect(x * scale, -y * scale, size, size);
   }
